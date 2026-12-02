@@ -22,12 +22,12 @@
 <link rel="preload" href="f/nunito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="a/n/vila-desktop.webp" media="(min-width: 761px)">
 <link rel="preload" as="image" href="a/n/vila-celular.webp" media="(max-width: 760px)">
-<link rel="stylesheet" href="css/site.css?v=5">
+<link rel="stylesheet" href="css/site.css?v=6">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"HeyNico! Learning Spanish","operatingSystem":"iOS","applicationCategory":"EducationalApplication","description":"Learn Spanish for real-life conversations with a personalized learning path, everyday expressions, slang and your choice of Mexican, Spain or Colombian Spanish.","downloadUrl":"https://apps.apple.com/us/app/heynico-learning-spanish/id6836508787","offers":[{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Free download"},{"@type":"Offer","price":"9.99","priceCurrency":"USD","description":"HeyNico Premium Monthly"},{"@type":"Offer","price":"59.99","priceCurrency":"USD","description":"HeyNico Annual"}]}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"HeyNico! Learning Spanish","operatingSystem":"iOS","applicationCategory":"EducationalApplication","description":"Learn Spanish for real-life conversations with a personalized learning path, everyday expressions, slang and your choice of Mexican, Spain or Colombian Spanish.","url":"https://heynicospanish.com/","image":"https://heynicospanish.com/a/og.jpg","downloadUrl":"https://apps.apple.com/us/app/heynico-learning-spanish/id6836508787","offers":[{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Free download"},{"@type":"Offer","price":"9.99","priceCurrency":"USD","description":"HeyNico Premium Monthly"},{"@type":"Offer","price":"59.99","priceCurrency":"USD","description":"HeyNico Annual"}]}
 </script>
-<script>document.documentElement.classList.add('js')</script>
-<script defer src="js/site.js?v=5"></script>
+<script>(function(r){r.classList.add('js');try{if(localStorage.getItem('hn-still')==='1')r.classList.add('still')}catch(e){}})(document.documentElement)</script>
+<script defer src="js/site.js?v=6"></script>
 </head>
 <body>
 <div class="progress" aria-hidden="true"><i></i></div>
@@ -40,6 +40,7 @@
     <a class="l" href="#how">How it works</a>
     <a class="l" href="#inside">Inside the app</a>
     <a class="l" href="#faq">FAQ</a>
+    <button class="mtoggle" id="motionToggle" type="button" aria-pressed="false" aria-label="Pause animations" title="Pause animations"><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1.2"/><rect x="9.5" y="2.5" width="3" height="11" rx="1.2"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.9v10.2c0 .7.8 1.1 1.4.7l7.4-5.1a.85.85 0 0 0 0-1.4L5.9 2.2c-.6-.4-1.4 0-1.4.7z"/></svg></button>
     <a class="btn magnetic" href="#get"><span>Get the app</span></a>
   </div>
 </nav>
@@ -114,18 +115,18 @@
 
     <div class="acc-switch rv" role="tablist" aria-label="Choose an accent">
       <i class="thumb" aria-hidden="true"></i>
-      <button role="tab" aria-selected="true" data-acc="mx"><span class="fl">🇲🇽</span>Mexico</button>
-      <button role="tab" aria-selected="false" data-acc="es"><span class="fl">🇪🇸</span>Spain</button>
-      <button role="tab" aria-selected="false" data-acc="co"><span class="fl">🇨🇴</span>Colombia</button>
+      <button type="button" role="tab" id="acc-mx" aria-controls="accCards" aria-selected="true" tabindex="0" data-acc="mx"><span class="fl">🇲🇽</span>Mexico</button>
+      <button type="button" role="tab" id="acc-es" aria-controls="accCards" aria-selected="false" tabindex="-1" data-acc="es"><span class="fl">🇪🇸</span>Spain</button>
+      <button type="button" role="tab" id="acc-co" aria-controls="accCards" aria-selected="false" tabindex="-1" data-acc="co"><span class="fl">🇨🇴</span>Colombia</button>
     </div>
 
     <div class="acc-layout">
-      <div class="acc-cards" id="accCards" aria-live="polite"></div>
+      <div class="acc-cards" id="accCards" role="tabpanel" aria-labelledby="acc-mx"></div>
       <div class="acc-side rv">
         <div class="phone sm" data-tilt>
           <div class="scr"><video class="lazyv" data-src="v/accent.mp4" data-poster="v/accent.webp" muted loop playsinline preload="none" aria-label="Choose your accent screen: Mexican Spanish, Colombian Spanish or Spanish from Spain."></video></div>
         </div>
-        <img class="acc-nico" src="a/n/professor-varinha.webp" alt="" width="1158" height="1358" loading="lazy" decoding="async">
+        <img class="acc-nico" src="a/n/professor-varinha.webp" alt="" width="340" height="399" loading="lazy" decoding="async">
       </div>
     </div>
     <p class="note rv">Examples of everyday words by region. Tap ▶ to hear a preview with your device's Spanish voice. Lessons in the app have their own audio.</p>
@@ -151,11 +152,11 @@
     </div>
     <div class="grid3">
       <article class="card rv" data-tilt><div class="art"><img src="a/n/explorador.webp" alt="" width="335" height="471" loading="lazy" decoding="async"></div><span class="eyebrow">Trip coming up</span><blockquote>“I want to order food and ask for directions without freezing.”</blockquote><p>Practical phrases for the café, the street and getting around, in the order you'll need them.</p></article>
-      <article class="card rv" style="--d:.06s" data-tilt><div class="art"><img src="a/n/aceno-vila.webp" alt="" loading="lazy" decoding="async"></div><span class="eyebrow">Moving abroad</span><blockquote>“I need Spanish for daily life, not for an exam.”</blockquote><p>Your path follows real situations, one module at a time.</p></article>
-      <article class="card rv" style="--d:.12s" data-tilt><div class="art"><img src="a/n/bracos-abertos.webp" alt="" loading="lazy" decoding="async"></div><span class="eyebrow">Partner &amp; family</span><blockquote>“I want to talk with my partner's family, not just smile and nod.”</blockquote><p>Everyday expressions and natural ways to start a conversation.</p></article>
-      <article class="card rv" data-tilt><div class="art"><img src="a/n/lendo.webp" alt="" loading="lazy" decoding="async"></div><span class="eyebrow">Studied it in school</span><blockquote>“I know the grammar, but nobody talks like the textbook.”</blockquote><p>The slang and informal expressions native speakers actually use.</p></article>
-      <article class="card rv" style="--d:.06s" data-tilt><div class="art"><img src="a/n/digitando.webp" alt="" loading="lazy" decoding="async"></div><span class="eyebrow">Busy routine</span><blockquote>“I only have a few minutes a day.”</blockquote><p>Pick 5, 10, 15 or 30 minutes a day, and get a reminder at the time that fits your day.</p></article>
-      <article class="card rv" style="--d:.12s" data-tilt><div class="art"><img src="a/n/ouvindo.webp" alt="" loading="lazy" decoding="async"></div><span class="eyebrow">Accent matters</span><blockquote>“I want the Spanish they speak where I'm going.”</blockquote><p>Choose Mexican, Spain or Colombian Spanish and train your ear for the one you need.</p></article>
+      <article class="card rv" style="--d:.06s" data-tilt><div class="art"><img src="a/n/aceno-vila.webp" alt="" width="306" height="360" loading="lazy" decoding="async"></div><span class="eyebrow">Moving abroad</span><blockquote>“I need Spanish for daily life, not for an exam.”</blockquote><p>Your path follows real situations, one module at a time.</p></article>
+      <article class="card rv" style="--d:.12s" data-tilt><div class="art"><img src="a/n/bracos-abertos.webp" alt="" width="299" height="350" loading="lazy" decoding="async"></div><span class="eyebrow">Partner &amp; family</span><blockquote>“I want to talk with my partner's family, not just smile and nod.”</blockquote><p>Everyday expressions and natural ways to start a conversation.</p></article>
+      <article class="card rv" data-tilt><div class="art"><img src="a/n/lendo.webp" alt="" width="312" height="360" loading="lazy" decoding="async"></div><span class="eyebrow">Studied it in school</span><blockquote>“I know the grammar, but nobody talks like the textbook.”</blockquote><p>The slang and informal expressions native speakers actually use.</p></article>
+      <article class="card rv" style="--d:.06s" data-tilt><div class="art"><img src="a/n/digitando.webp" alt="" width="289" height="350" loading="lazy" decoding="async"></div><span class="eyebrow">Busy routine</span><blockquote>“I only have a few minutes a day.”</blockquote><p>Pick 5, 10, 15 or 30 minutes a day, and get a reminder at the time that fits your day.</p></article>
+      <article class="card rv" style="--d:.12s" data-tilt><div class="art"><img src="a/n/ouvindo.webp" alt="" width="235" height="350" loading="lazy" decoding="async"></div><span class="eyebrow">Accent matters</span><blockquote>“I want the Spanish they speak where I'm going.”</blockquote><p>Choose Mexican, Spain or Colombian Spanish and train your ear for the one you need.</p></article>
     </div>
   </div>
 </section>
@@ -212,10 +213,10 @@
               <video data-src="v/medal.mp4" data-poster="v/medal.webp" muted loop playsinline preload="none"></video>
             </div>
           </div>
-          <img class="snico" src="a/n/boas-vindas.webp" alt="" loading="lazy" decoding="async">
-          <img class="snico" src="a/n/explorador.webp" alt="" loading="lazy" decoding="async">
-          <img class="snico" src="a/n/ouvindo.webp" alt="" loading="lazy" decoding="async">
-          <img class="snico" src="a/n/conquista.webp" alt="" loading="lazy" decoding="async">
+          <img class="snico" src="a/n/boas-vindas.webp" alt="" width="194" height="254" loading="lazy" decoding="async">
+          <img class="snico" src="a/n/explorador.webp" alt="" width="335" height="471" loading="lazy" decoding="async">
+          <img class="snico" src="a/n/ouvindo.webp" alt="" width="235" height="350" loading="lazy" decoding="async">
+          <img class="snico" src="a/n/conquista.webp" alt="" width="268" height="337" loading="lazy" decoding="async">
           <div class="dots"><i></i><i></i><i></i><i></i></div>
         </div>
       </div>
@@ -232,9 +233,9 @@
     </div>
     <div class="inside">
       <div class="feats">
-        <button class="feat on" data-img="home"><span class="eyebrow">Home</span><b>Pick up where you left off</b><span>Your next lesson, today's goal and your study days this week.</span><i class="bar"></i></button>
-        <button class="feat" data-img="journey"><span class="eyebrow">Journey</span><b>A map of your progress</b><span>Lessons laid out as a path, unlocked one step at a time.</span><i class="bar"></i></button>
-        <button class="feat" data-img="drinks"><span class="eyebrow">Lessons</span><b>Real situations, real audio</b><span>Order, ask, answer: Spanish you can use the same day.</span><i class="bar"></i></button>
+        <button type="button" class="feat on" aria-pressed="true" data-img="home"><span class="eyebrow">Home</span><b>Pick up where you left off</b><span>Your next lesson, today's goal and your study days this week.</span><i class="bar"></i></button>
+        <button type="button" class="feat" aria-pressed="false" data-img="journey"><span class="eyebrow">Journey</span><b>A map of your progress</b><span>Lessons laid out as a path, unlocked one step at a time.</span><i class="bar"></i></button>
+        <button type="button" class="feat" aria-pressed="false" data-img="drinks"><span class="eyebrow">Lessons</span><b>Real situations, real audio</b><span>Order, ask, answer: Spanish you can use the same day.</span><i class="bar"></i></button>
       </div>
       <div class="inside-phone rv">
         <div class="phone" data-tilt>
@@ -245,9 +246,9 @@
         <img class="inside-nico" src="a/n/joinha-com-brilhos.webp" alt="" loading="lazy" width="480" height="480" decoding="async">
       </div>
       <div class="feats">
-        <button class="feat" data-img="accent"><span class="eyebrow">Accent</span><b>Choose your Spanish</b><span>Mexican, Spain or Colombian Spanish.</span><i class="bar"></i></button>
-        <button class="feat" data-img="topics"><span class="eyebrow">Interests</span><b>Talk about what you love</b><span>Pick 5 topics and your Spanish follows them.</span><i class="bar"></i></button>
-        <button class="feat" data-img="phrases"><span class="eyebrow">Your phrases</span><b>Keep useful phrases close</b><span>Every lesson ends with the phrases you learned, ready to review.</span><i class="bar"></i></button>
+        <button type="button" class="feat" aria-pressed="false" data-img="accent"><span class="eyebrow">Accent</span><b>Choose your Spanish</b><span>Mexican, Spain or Colombian Spanish.</span><i class="bar"></i></button>
+        <button type="button" class="feat" aria-pressed="false" data-img="topics"><span class="eyebrow">Interests</span><b>Talk about what you love</b><span>Pick 5 topics and your Spanish follows them.</span><i class="bar"></i></button>
+        <button type="button" class="feat" aria-pressed="false" data-img="phrases"><span class="eyebrow">Your phrases</span><b>Keep useful phrases close</b><span>Every lesson ends with the phrases you learned, ready to review.</span><i class="bar"></i></button>
       </div>
     </div>
   </div>
@@ -258,7 +259,7 @@
   <div class="wrap">
     <div class="sec-head">
       <div><span class="eyebrow rv">Free phrases</span><h2 class="rv">Spanish for every moment, <span class="hl">situation by situation.</span></h2></div>
-      <div class="ph-side rv"><p class="lead">Handy phrases for everyday moments. Tap ▶ to hear them. Slang follows the accent you picked above: <b id="accName">Mexico</b>.</p><img src="a/n/notebook-feliz.webp" alt="" loading="lazy" decoding="async"></div>
+      <div class="ph-side rv"><p class="lead">Handy phrases for everyday moments. Tap ▶ to hear them. Slang follows the accent you picked above: <b id="accName">Mexico</b>.</p><img src="a/n/notebook-feliz.webp" alt="" width="280" height="283" loading="lazy" decoding="async"></div>
     </div>
     <div class="tabs rv" role="tablist" id="tabs" aria-label="Situations"><i class="tab-ind" aria-hidden="true"></i></div>
     <div class="book rv" id="book" role="tabpanel"></div>
@@ -310,7 +311,7 @@
     <div>
       <h2 class="rv">Questions, <span class="hl">answered.</span></h2>
       <p class="lead rv" style="margin-top:16px">If yours isn't here, send us a message.</p>
-      <div class="ask rv"><img src="a/n/retrato-piscando.webp" alt="" loading="lazy" decoding="async"><div><h3>Still have a question?</h3><p>Our support page has the ways to reach us.</p><a class="btn" href="https://heynico-spanish.web.app/support"><span>Contact support</span></a></div></div>
+      <div class="ask rv"><img src="a/n/retrato-piscando.webp" alt="" width="200" height="213" loading="lazy" decoding="async"><div><h3>Still have a question?</h3><p>Our support page has the ways to reach us.</p><a class="btn" href="https://heynico-spanish.web.app/support"><span>Contact support</span></a></div></div>
     </div>
     <div class="qa">
       <details class="rv" open><summary>How much does HeyNico cost?</summary><div class="ans"><p>HeyNico is free to download. HeyNico Premium unlocks the full course: $9.99 per month or $59.99 per year. Plans renew automatically unless canceled, and you can cancel any time in your Apple Account settings.</p></div></details>
@@ -325,12 +326,12 @@
 </main>
 
 <footer>
-  <img class="peek" src="a/n/aceno.webp" alt="" loading="lazy" width="1158" height="1358" decoding="async">
+  <img class="peek" src="a/n/aceno.webp" alt="" loading="lazy" width="480" height="563" decoding="async">
   <div class="wrap">
     <div class="fgrid">
       <div><a class="logo" href="#top"><img src="a/icon.png" alt="" width="30" height="30" loading="lazy" decoding="async">HeyNico!</a><p class="tag">Your goals. Your accent. Your Spanish.</p></div>
-      <div><h5>Product</h5><a href="#accents">Accents</a><a href="#how">How it works</a><a href="#inside">Inside the app</a><a href="#get">Get the app</a></div>
-      <div><h5>Legal</h5><a href="https://heynico-spanish.web.app/terms">Terms of Use</a><a href="https://heynico-spanish.web.app/privacy">Privacy Policy</a><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Apple EULA</a><a href="https://heynico-spanish.web.app/delete-account">Delete account</a></div>
+      <div><p class="fh">Product</p><a href="#accents">Accents</a><a href="#how">How it works</a><a href="#inside">Inside the app</a><a href="#get">Get the app</a></div>
+      <div><p class="fh">Legal</p><a href="/terms/">Terms of Use</a><a href="/privacy/">Privacy Policy</a><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Apple EULA</a><a href="/delete-account/">Delete account</a><a href="/support/">Support</a></div>
     </div>
     <div class="legal">© 2026 Emanuel Souza · HeyNico! Learning Spanish</div>
   </div>

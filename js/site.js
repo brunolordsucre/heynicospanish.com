@@ -1,8 +1,11 @@
-/* HeyNico! landing page motion. No dependencies; Rive loads lazily for the hero. */
+/* HeyNico! landing page motion. No dependencies; Rive loads lazily for the hero on big screens. */
 (() => {
   'use strict';
   const d = document, root = d.documentElement;
-  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const RMQ = matchMedia('(prefers-reduced-motion: reduce)');
+  let RM = RMQ.matches;
+  let STILL = root.classList.contains('still');
+  const quiet = () => RM || STILL;
   const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const DESK = matchMedia('(min-width: 901px)');
   const $ = (s, c = d) => c.querySelector(s);
@@ -13,48 +16,76 @@
   const PLAY = '<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1.2v11.6c0 .8.9 1.3 1.6.8l8.6-5.8a1 1 0 0 0 0-1.6L2.6.4C1.9-.1 1 .4 1 1.2z" fill="currentColor"/></svg>';
 
   const onView = (els, cb, opts = {}) => {
+    els = els.filter(Boolean);
     if (!HAS_IO) { els.forEach(el => cb(el, true)); return null; }
     const io = new IntersectionObserver(es => es.forEach(e => cb(e.target, e.isIntersecting, e, io)), opts);
-    els.forEach(el => el && io.observe(el));
+    els.forEach(el => io.observe(el));
     return io;
   };
 
-  /* Intro */
+  /* Intro: show the hero as soon as the font is in, at most 300 ms */
   const go = () => root.classList.add('ready');
   const fontsReady = d.fonts && d.fonts.ready ? d.fonts.ready : Promise.resolve();
-  Promise.race([fontsReady, new Promise(r => setTimeout(r, 800))]).then(() => raf(() => raf(go)));
+  Promise.race([fontsReady, new Promise(r => setTimeout(r, 300))]).then(() => raf(go));
 
   /* Reveal on scroll */
-  const revealEls = $$('.rv, .sw, footer, .acc-cards, .cmp-row');
-  onView(revealEls, (el, vis, e, io) => {
+  onView($$('.rv, .sw, footer, .acc-cards, .cmp-row'), (el, vis, e, io) => {
     if (vis) { el.classList.add('in'); io && io.unobserve(el); }
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
 
-  /* Videos: load and play only while visible */
-  const loadV = v => { if (!v.getAttribute('src') && v.dataset.src) { v.src = v.dataset.src; } };
-  const playV = v => { loadV(v); const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+  /* Videos: load and play only while visible; a play button appears when autoplay is off or blocked */
+  const visV = new Set();
+  const loadV = v => { if (!v.getAttribute('src') && v.dataset.src) v.src = v.dataset.src; };
+  function needTap(v, on) {
+    const box = v.parentElement;
+    if (!v.classList.contains('lazyv') || !box) return;
+    if (on && !$('.tap-play', box)) {
+      const b = d.createElement('button');
+      b.type = 'button'; b.className = 'tap-play'; b.setAttribute('aria-label', 'Play video'); b.innerHTML = PLAY;
+      b.addEventListener('click', () => playV(v, true));
+      box.appendChild(b);
+    }
+    box.classList.toggle('needs-tap', !!on);
+  }
+  function playV(v, force) {
+    loadV(v);
+    if (quiet() && !force) { needTap(v, true); return; }
+    const p = v.play();
+    if (p && p.catch) p.catch(() => needTap(v, true));
+  }
+  $$('video').forEach(v => {
+    v.addEventListener('playing', () => needTap(v, false));
+    v.addEventListener('pause', () => { if (quiet() && visV.has(v)) needTap(v, true); });
+    v.addEventListener('click', () => (v.paused ? playV(v, true) : v.pause()));
+  });
   onView($$('video.lazyv'), (v, vis) => {
-    if (vis) { if (RM) loadV(v); else playV(v); }
-    else if (!v.paused) v.pause();
+    if (vis) { visV.add(v); playV(v); }
+    else { visV.delete(v); if (!v.paused) v.pause(); }
   }, { threshold: 0.35 });
-  $$('video').forEach(v => v.addEventListener('click', () => (v.paused ? playV(v) : v.pause())));
   onView($$('video[data-poster]'), (v, vis, e, io) => {
     if (!vis) return; v.poster = v.dataset.poster; io && io.unobserve(v);
   }, { rootMargin: '900px 0px' });
 
-  /* Scroll: progress, nav, hero parallax, story */
+  /* Scroll: progress, nav, hero parallax, story. Measure once, then only do arithmetic per frame. */
   const prog = $('.progress'), nav = $('.nav'), scene = $('.hero-bg .scene');
-  let lastY = scrollY, ticking = false;
+  const story = $('#story'), steps = $$('.sstep'), svids = $$('.stage-box video'), snicos = $$('.snico'), sdots = $$('.dots i'), rail = $('#railFill');
+  let lastY = scrollY, ticking = false, docH = 0, vh = innerHeight, storyTop = 0, storyH = 1, stepTops = [];
+  function measure() {
+    vh = innerHeight; docH = root.scrollHeight;
+    const sy = scrollY;
+    if (story) { const r = story.getBoundingClientRect(); storyTop = r.top + sy; storyH = r.height || 1; }
+    stepTops = steps.map(s => s.getBoundingClientRect().top + sy);
+  }
   function onScroll() {
     ticking = false;
-    const y = scrollY, h = root.scrollHeight - innerHeight;
-    prog.style.setProperty('--p', h > 0 ? (y / h).toFixed(4) : 0);
+    const y = scrollY, h = docH - vh;
+    prog.style.setProperty('--p', h > 0 ? clamp(y / h, 0, 1).toFixed(4) : 0);
     root.classList.toggle('scrolled', y > 40);
     if (y > 700 && y > lastY + 6) nav.classList.add('hide');
     else if (y < lastY - 6 || y < 700) nav.classList.remove('hide');
     lastY = y;
-    if (!RM && scene && y < innerHeight * 1.3) scene.style.setProperty('--py', (y * 0.22).toFixed(1) + 'px');
-    storyUpdate();
+    if (!quiet() && scene && y < vh * 1.3) scene.style.setProperty('--py', (y * 0.22).toFixed(1) + 'px');
+    storyUpdate(y);
   }
   addEventListener('scroll', () => { if (!ticking) { ticking = true; raf(onScroll); } }, { passive: true });
   nav.addEventListener('focusin', () => nav.classList.remove('hide'));
@@ -65,12 +96,12 @@
     if (vis) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + sec.id));
   }, { rootMargin: '-45% 0px -50% 0px' });
 
-  /* Hero: pointer parallax and phone tilt */
+  /* Hero: pointer parallax and phone tilt (mouse only) */
   const hero = $('.hero'), stage = $('#stage'), heroPhone = $('.hero-phone');
   let heroVisible = true;
-  onView([hero], (el, vis) => { heroVisible = vis; rivePlay(vis); });
-  if (FINE && !RM) {
-    let tx = 0, ty = 0, cx = 0, cy = 0, looping = false;
+  onView([hero], (el, vis) => { heroVisible = vis; rivePlay(vis && !quiet()); });
+  if (FINE) {
+    let tx = 0, ty = 0, cx = 0, cy = 0, looping = false, pt = 0;
     const depthEls = $$('[data-depth]', stage);
     const apply = () => {
       depthEls.forEach(el => {
@@ -81,19 +112,22 @@
       const ang = Math.hypot(cx, cy) * 14;
       heroPhone.style.rotate = ang > 0.05 ? `${(-cy).toFixed(3)} ${cx.toFixed(3)} 0 ${ang.toFixed(2)}deg` : 'none';
     };
-    const loop = () => {
-      cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
+    const loop = now => {
+      const e = 1 - Math.pow(0.92, clamp((now - pt) / 16.667, 0, 4)); pt = now;
+      cx += (tx - cx) * e; cy += (ty - cy) * e;
       apply();
       if (Math.abs(tx - cx) > 0.0005 || Math.abs(ty - cy) > 0.0005) raf(loop); else looping = false;
     };
-    const kick = () => { if (!looping) { looping = true; raf(loop); } };
+    const kick = () => { if (!looping) { looping = true; pt = performance.now(); raf(loop); } };
     hero.addEventListener('pointermove', e => {
+      if (quiet()) return;
       const r = hero.getBoundingClientRect();
       tx = (e.clientX - r.left) / r.width - 0.5;
       ty = (e.clientY - r.top) / r.height - 0.5;
       kick();
     });
     hero.addEventListener('pointerleave', () => { tx = 0; ty = 0; kick(); });
+    root.addEventListener('motionchange', () => { if (quiet()) { tx = 0; ty = 0; kick(); } });
   }
 
   /* Hero bubble: greetings in the three accents */
@@ -105,11 +139,11 @@
     bf.textContent = pair[0]; bt.textContent = pair[1];
     bubble.classList.add('swap');
   }
-  if (!RM) setInterval(() => { if (!d.hidden && heroVisible) { gi = (gi + 1) % greet.length; setBubble(greet[gi]); } }, 2600);
+  setInterval(() => { if (!quiet() && !d.hidden && heroVisible) { gi = (gi + 1) % greet.length; setBubble(greet[gi]); } }, 2600);
 
-  /* Rive Nico (lazy). Static pose stays when motion is reduced or data saver is on. */
+  /* Rive Nico: big screens with a good connection only; everyone else keeps the CSS two-pose wave */
   const nicoBox = $('#nico'), nicoCanvas = $('#nicoCanvas');
-  let rive = null, vmi = null;
+  let rive = null, vmi = null, riveRequested = false;
   function rivePlay(on) { try { if (rive) on ? rive.play() : rive.pause(); } catch (e) {} }
   function initRive() {
     const R = window.rive; if (!R || !nicoCanvas) return;
@@ -133,19 +167,19 @@
           } catch (e) { /* keep the animation without data binding */ }
           nicoBox.classList.add('live');
           window.__nico = { ok: true, vmi: !!vmi };
-          if (!heroVisible) rivePlay(false);
+          rivePlay(heroVisible && !quiet());
         },
         onLoadError() { window.__nico = { ok: false }; nicoCanvas.remove(); }
       });
-      addEventListener('resize', () => rive && rive.resizeDrawingSurfaceToCanvas());
     } catch (e) { window.__nico = { ok: false, err: String(e) }; }
   }
   function loadRive() {
-    // Rive is an upgrade for big screens on good connections; phones keep the light CSS wave.
+    if (riveRequested || quiet()) return;
     const c = navigator.connection;
     const bigScreen = matchMedia('(min-width: 900px)').matches;
     const goodNet = !c || (!c.saveData && (!c.effectiveType || c.effectiveType === '4g'));
-    if (RM || !bigScreen || !goodNet || (navigator.hardwareConcurrency || 4) < 4) return;
+    if (!bigScreen || !goodNet || (navigator.hardwareConcurrency || 4) < 4) return;
+    riveRequested = true;
     const s = d.createElement('script'); s.src = 'r/rive.js'; s.async = true; s.onload = initRive;
     d.head.appendChild(s);
   }
@@ -158,7 +192,7 @@
     gi = 0; setBubble(greet[0]);
     const r = nicoBox.getBoundingClientRect();
     burst(r.left + r.width * 0.5, r.top + r.height * 0.25, { n: 46, speed: 9, angle: -90, spread: 160 });
-    if (!rive && !RM) {
+    if (!rive && !quiet()) {
       nicoBox.classList.remove('hi'); void nicoBox.offsetWidth; nicoBox.classList.add('hi');
       clearTimeout(pokeNico.t); pokeNico.t = setTimeout(() => nicoBox.classList.remove('hi'), 1300);
       nicoBox.animate([{ translate: '0 0' }, { translate: '0 -18px' }, { translate: '0 0' }], { duration: 520, easing: 'cubic-bezier(.34,1.56,.64,1)' });
@@ -173,14 +207,13 @@
     ['¿Cuánto cuesta?', '¡Lo lograste!', '¿Para llevar o para aquí?', '¡Eso es!', '¿De dónde eres?', 'Quiero un té, por favor', '¡Buen provecho!', '¿A qué te dedicas?']
   ];
   $$('.mq-t').forEach(t => {
-    const items = MQ[+t.dataset.row];
-    const one = items.concat(items).map(s => `<span>${s}</span>`).join('');
+    const one = MQ[+t.dataset.row].concat(MQ[+t.dataset.row]).map(s => `<span>${s}</span>`).join('');
     t.innerHTML = one + one;
   });
 
   /* Speech preview (device voice) */
   const synth = window.speechSynthesis;
-  let voices = [];
+  let voices = [], curU = null, talking = null;
   const loadVoices = () => { try { voices = synth.getVoices() || []; } catch (e) { voices = []; } };
   if (synth) { loadVoices(); if ('onvoiceschanged' in synth) synth.onvoiceschanged = loadVoices; }
   const VL = v => (v.lang || '').toLowerCase().replace('_', '-');
@@ -190,17 +223,21 @@
       || (l !== 'es-es' && voices.find(v => /^es-(mx|us|419|co|ar|cl|pe)/.test(VL(v))))
       || voices.find(v => VL(v).startsWith('es'));
   }
-  let talking = null;
   function speak(text, lang, btn) {
-    if (!synth || !window.SpeechSynthesisUtterance) { btn && btn.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { duration: 300 }); return; }
-    synth.cancel();
-    if (talking) talking.classList.remove('talking');
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang; u.rate = 0.88;
-    const v = pickVoice(lang); if (v) u.voice = v;
-    talking = btn; btn && btn.classList.add('talking');
-    u.onend = u.onerror = () => { btn && btn.classList.remove('talking'); if (talking === btn) talking = null; };
-    synth.speak(u);
+    if (!synth || !window.SpeechSynthesisUtterance) {
+      btn && btn.animate([{ translate: '0' }, { translate: '-4px' }, { translate: '4px' }, { translate: '0' }], { duration: 300 });
+      return;
+    }
+    const start = () => {
+      if (talking) talking.classList.remove('talking');
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang; u.rate = 0.88;
+      const v = pickVoice(lang); if (v) u.voice = v;
+      curU = u; talking = btn; btn && btn.classList.add('talking');
+      u.onend = u.onerror = () => { btn && btn.classList.remove('talking'); if (talking === btn) talking = null; if (curU === u) curU = null; };
+      synth.speak(u);
+    };
+    if (synth.speaking || synth.pending) { synth.cancel(); setTimeout(start, 60); } else start();
   }
   d.addEventListener('click', e => {
     const b = e.target.closest('.say');
@@ -208,8 +245,9 @@
     speak(b.dataset.say, ACC[acc].lang, b);
   });
 
-  /* Accent switcher */
+  /* Accent switcher (ARIA tabs with roving focus) */
   const ACC = { mx: { name: 'Mexico', flag: '🇲🇽', lang: 'es-MX' }, es: { name: 'Spain', flag: '🇪🇸', lang: 'es-ES' }, co: { name: 'Colombia', flag: '🇨🇴', lang: 'es-CO' } };
+  const KEYS = ['mx', 'es', 'co'];
   const WORDS = [
     { en: "What's up?", tb: '¿Cómo está usted?', mx: '¿Qué onda?', es: '¿Qué tal?', co: '¿Qué más?' },
     { en: 'How cool!', tb: '¡Qué bueno!', mx: '¡Qué padre!', es: '¡Qué guay!', co: '¡Qué chévere!' },
@@ -221,7 +259,7 @@
   let acc = 'mx', accUser = false, accVisible = false;
   const accSec = $('#accents'), sw = $('.acc-switch'), thumb = $('.thumb', sw), cardsBox = $('#accCards');
   cardsBox.innerHTML = WORDS.map((w, i) =>
-    `<article class="acard" style="--i:${i}"><span class="en">${w.en}</span><s title="Textbook">${w.tb}</s><b class="word" lang="es">${w.mx}</b><button class="say" type="button" data-say="${w.mx}" aria-label="Hear ${w.mx}">${PLAY}</button></article>`
+    `<article class="acard" style="--i:${i}"><span class="en">${w.en}</span><s><span class="sr">Textbook: </span>${w.tb}</s><b class="word" lang="es">${w.mx}</b><button class="say" type="button" data-say="${w.mx}" aria-label="Hear ${w.mx}">${PLAY}</button></article>`
   ).join('');
   function moveThumb() {
     const b = $(`button[data-acc="${acc}"]`, sw);
@@ -229,15 +267,19 @@
     thumb.style.transform = `translateX(${b.offsetLeft}px)`;
   }
   function setAcc(a, byUser) {
-    if (byUser) accUser = true;
+    if (byUser) { accUser = true; cardsBox.setAttribute('aria-live', 'polite'); }
     if (a === acc) return;
     acc = a; accSec.dataset.acc = a;
-    $$('button', sw).forEach(b => b.setAttribute('aria-selected', String(b.dataset.acc === a)));
+    $$('button[data-acc]', sw).forEach(b => {
+      const on = b.dataset.acc === a;
+      b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
+    });
+    cardsBox.setAttribute('aria-labelledby', 'acc-' + a);
     moveThumb();
     $$('.acard', cardsBox).forEach((c, i) => {
       const w = $('.word', c), btn = $('.say', c), txt = WORDS[i][a];
       w.classList.remove('flip'); void w.offsetWidth;
-      w.textContent = txt; w.classList.add('flip');
+      w.textContent = txt; if (!quiet()) w.classList.add('flip');
       btn.dataset.say = txt; btn.setAttribute('aria-label', 'Hear ' + txt);
     });
     $('#accName').textContent = ACC[a].name;
@@ -245,28 +287,28 @@
   }
   sw.addEventListener('click', e => { const b = e.target.closest('button[data-acc]'); if (b) setAcc(b.dataset.acc, true); });
   sw.addEventListener('keydown', e => {
-    const keys = ['mx', 'es', 'co'], i = keys.indexOf(acc);
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-      e.preventDefault();
-      const n = keys[(i + (e.key === 'ArrowRight' ? 1 : 2)) % 3];
-      setAcc(n, true); $(`button[data-acc="${n}"]`, sw).focus();
-    }
+    const i = KEYS.indexOf(acc);
+    const map = { ArrowRight: i + 1, ArrowLeft: i + 2, Home: 0, End: 2 };
+    if (!(e.key in map)) return;
+    e.preventDefault();
+    const n = KEYS[map[e.key] % 3];
+    setAcc(n, true); $(`button[data-acc="${n}"]`, sw).focus();
   });
+  ['focusin', 'pointerdown'].forEach(t => accSec.addEventListener(t, () => { accUser = true; }));
+  if (FINE) cardsBox.addEventListener('pointerenter', () => { accUser = true; });
   onView([accSec], (el, vis) => { accVisible = vis; }, { threshold: 0.3 });
-  if (!RM) setInterval(() => {
-    if (accUser || !accVisible || d.hidden) return;
-    const keys = ['mx', 'es', 'co']; setAcc(keys[(keys.indexOf(acc) + 1) % 3]);
+  setInterval(() => {
+    if (quiet() || accUser || !accVisible || d.hidden) return;
+    setAcc(KEYS[(KEYS.indexOf(acc) + 1) % 3]);
   }, 3400);
-  cardsBox.addEventListener('pointerenter', () => { accUser = accUser || FINE; });
 
   /* Count-up stats */
   const counters = $$('[data-count]');
   onView([$('.stat-grid')], (el, vis, e, io) => {
     if (!vis) return; io && io.unobserve(el);
+    if (quiet()) return;
     counters.forEach((c, k) => {
-      const to = +c.dataset.count;
-      if (RM) { c.textContent = to; return; }
-      const dur = 1500 + k * 120, t0 = performance.now();
+      const to = +c.dataset.count, dur = 1500 + k * 120, t0 = performance.now();
       c.textContent = '0';
       const step = t => { const p = clamp((t - t0) / dur, 0, 1); c.textContent = Math.round(to * (1 - Math.pow(1 - p, 4))); if (p < 1) raf(step); };
       raf(step);
@@ -274,10 +316,11 @@
   }, { threshold: 0 });
 
   /* Tilt and magnetic (mouse only) */
-  if (FINE && !RM) {
+  if (FINE) {
     $$('[data-tilt]').forEach(el => {
       el.parentElement.style.perspective = '1100px';
       el.addEventListener('pointermove', e => {
+        if (quiet()) return;
         const r = el.getBoundingClientRect();
         const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
         const ang = Math.hypot(x, y) * 16;
@@ -288,6 +331,7 @@
     });
     $$('.magnetic').forEach(el => {
       el.addEventListener('pointermove', e => {
+        if (quiet()) return;
         const r = el.getBoundingClientRect();
         el.style.transform = `translate(${((e.clientX - r.left - r.width / 2) * 0.28).toFixed(1)}px, ${((e.clientY - r.top - r.height / 2) * 0.38).toFixed(1)}px)`;
       });
@@ -296,7 +340,6 @@
   }
 
   /* How it works: sticky phone story */
-  const story = $('#story'), steps = $$('.sstep'), svids = $$('.stage-box video'), snicos = $$('.snico'), sdots = $$('.dots i'), rail = $('#railFill');
   let storyIdx = -1, storyVisible = false;
   function setStory(i) {
     storyIdx = i;
@@ -306,33 +349,31 @@
     svids.forEach((v, k) => {
       if (k === i) {
         v.classList.add('on');
-        if (storyVisible) { loadV(v); if (!RM) { try { v.currentTime = 0; } catch (e) {} playV(v); } }
+        if (v.dataset.poster && !v.poster) v.poster = v.dataset.poster;
+        if (storyVisible) { loadV(v); if (!quiet()) { try { v.currentTime = 0; } catch (e) {} playV(v); } }
       } else { v.classList.remove('on'); if (!v.paused) v.pause(); }
     });
     if (storyVisible && svids[i + 1]) loadV(svids[i + 1]);
   }
-  function storyUpdate() {
-    if (!story || !DESK.matches) return;
-    const mid = innerHeight * 0.55;
+  function storyUpdate(y = scrollY) {
+    if (!story || !DESK.matches || !stepTops.length) return;
+    const mid = y + vh * 0.55;
     let idx = 0;
-    steps.forEach((s, i) => { if (s.getBoundingClientRect().top < mid) idx = i; });
-    const sr = story.getBoundingClientRect();
-    rail.style.setProperty('--rp', clamp((mid - sr.top) / sr.height, 0, 1).toFixed(4));
+    stepTops.forEach((t, i) => { if (t < mid) idx = i; });
+    rail.style.setProperty('--rp', clamp((mid - storyTop) / storyH, 0, 1).toFixed(4));
     if (idx !== storyIdx) setStory(idx);
   }
   onView([$('.story-stage')], (el, vis) => {
     storyVisible = vis && DESK.matches;
     const v = svids[storyIdx];
     if (!v) return;
-    if (storyVisible) { loadV(v); if (!RM) playV(v); if (svids[storyIdx + 1]) loadV(svids[storyIdx + 1]); }
+    if (storyVisible) { loadV(v); if (!quiet()) playV(v); if (svids[storyIdx + 1]) loadV(svids[storyIdx + 1]); }
     else if (!v.paused) v.pause();
   }, { threshold: 0.2 });
   onView(steps, (el, vis) => { if (!DESK.matches && vis) el.classList.add('on'); }, { threshold: 0.35 });
-  if (DESK.matches) setStory(0);
-  DESK.addEventListener && DESK.addEventListener('change', () => { storyIdx = -1; storyUpdate(); });
 
   /* Inside the app: feature list drives the phone screen */
-  const feats = $$('.feat'), scr = $('#insideScr');
+  const feats = $$('.feat'), scr = $('#insideScr'), insideEl = $('.inside');
   const ALT = {
     home: 'HeyNico Home: ¡Hola!, Your First Order, daily goal and this week\'s study days',
     journey: 'Journey map with the lesson Your First Order at the Corner Café',
@@ -342,17 +383,16 @@
     phrases: '¡Bien hecho! Your phrases: Quiero un café, por favor and more'
   };
   const CYCLE = 4500;
-  let fi = 0, fTimer = null, insideVisible = false, fPausedUntil = 0;
-  scr.style.setProperty('--cycle', CYCLE + 'ms');
+  let fi = 0, fTimer = null, insideVisible = false, fPausedUntil = 0, focusInside = false;
   function showFeat(i, user) {
     fi = i;
     const f = feats[i], name = f.dataset.img;
-    feats.forEach(x => { x.classList.toggle('on', x === f); x.classList.remove('run'); });
+    feats.forEach(x => { const on = x === f; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); x.classList.remove('run'); });
     f.style.setProperty('--cycle', CYCLE + 'ms');
     let img = $(`img[data-n="${name}"]`, scr);
     const reveal = () => $$('img', scr).forEach(x => x.classList.toggle('on', x === img));
     if (!img) {
-      img = new Image(); img.alt = ALT[name] || ''; img.dataset.n = name; img.width = 384; img.height = 800;
+      img = new Image(); img.alt = ALT[name] || ''; img.dataset.n = name; img.width = 384; img.height = 800; img.decoding = 'async';
       img.src = `a/s/${name}.webp`; scr.appendChild(img);
       (img.decode ? img.decode() : Promise.resolve()).then(reveal, reveal);
     } else reveal();
@@ -361,7 +401,8 @@
   }
   function schedule() {
     clearTimeout(fTimer);
-    if (RM || !insideVisible) return;
+    feats.forEach(x => x.classList.remove('run'));
+    if (quiet() || !insideVisible || focusInside) return;
     const wait = Math.max(0, fPausedUntil - Date.now());
     if (wait) { fTimer = setTimeout(schedule, wait); return; }
     const f = feats[fi]; void f.offsetWidth; f.classList.add('run');
@@ -369,15 +410,21 @@
   }
   feats.forEach((f, i) => {
     f.addEventListener('click', () => showFeat(i, true));
+    f.addEventListener('focus', () => { if (fi !== i) showFeat(i, true); });
     if (FINE) f.addEventListener('mouseenter', () => { if (fi !== i) showFeat(i, true); else fPausedUntil = Date.now() + 12000; });
   });
-  onView([$('.inside')], (el, vis) => { insideVisible = vis; if (vis) schedule(); else { clearTimeout(fTimer); feats.forEach(x => x.classList.remove('run')); } }, { threshold: 0.35 });
-  onView([$('.inside')], (el, vis, e, io) => {
+  insideEl.addEventListener('focusin', () => { focusInside = true; schedule(); });
+  insideEl.addEventListener('focusout', e => {
+    if (insideEl.contains(e.relatedTarget)) return;
+    focusInside = false; fPausedUntil = Date.now() + 8000; schedule();
+  });
+  onView([insideEl], (el, vis) => { insideVisible = vis; schedule(); }, { threshold: 0.35 });
+  onView([insideEl], (el, vis, e, io) => {
     if (!vis) return; io && io.unobserve(el);
     Object.keys(ALT).forEach(n => { const im = new Image(); im.src = `a/s/${n}.webp`; });
   }, { rootMargin: '900px 0px' });
 
-  /* Phrasebook */
+  /* Phrasebook (ARIA tabs) */
   const BOOK = {
     'At the café': [['Un café, por favor.', 'A coffee, please.'], ['¿Para llevar o para aquí?', 'To go or for here?'], ['¿Me trae la cuenta, por favor?', 'Could you bring me the check, please?']],
     'Getting around': [['¿Dónde está el metro?', 'Where is the subway?'], ['¿Cómo llego al centro?', 'How do I get downtown?'], ['¿Está lejos de aquí?', 'Is it far from here?']],
@@ -386,23 +433,34 @@
     'Meeting people': [['Mucho gusto.', 'Nice to meet you.'], ['¿De dónde eres?', 'Where are you from?'], ['¿A qué te dedicas?', 'What do you do?']],
     'Slang': [[{ mx: '¿Qué onda?', es: '¿Qué pasa?', co: '¿Quiubo?' }, "What's up?"], [{ mx: '¡Qué padre!', es: '¡Qué guay!', co: '¡Qué chévere!' }, 'How cool!'], [{ mx: 'Está chido.', es: 'Mola mucho.', co: 'Está bacano.' }, "It's cool."]]
   };
+  const NAMES = Object.keys(BOOK);
   const tabs = $('#tabs'), book = $('#book'), ind = $('.tab-ind', tabs);
-  let curTab = 'At the café';
-  Object.keys(BOOK).forEach(k => {
+  let curTab = NAMES[0];
+  NAMES.forEach((k, i) => {
     const b = d.createElement('button');
-    b.className = 'tab'; b.type = 'button'; b.setAttribute('role', 'tab'); b.textContent = k;
+    b.className = 'tab'; b.type = 'button'; b.id = 'ptab-' + i; b.textContent = k;
+    b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'book');
     b.addEventListener('click', () => renderBook(k));
     tabs.appendChild(b);
   });
+  tabs.addEventListener('keydown', e => {
+    const i = NAMES.indexOf(curTab), n = NAMES.length;
+    const map = { ArrowRight: i + 1, ArrowLeft: i - 1 + n, Home: 0, End: n - 1 };
+    if (!(e.key in map)) return;
+    e.preventDefault();
+    const k = NAMES[map[e.key] % n];
+    renderBook(k); $('#ptab-' + NAMES.indexOf(k)).focus();
+  });
   function moveInd() {
-    const b = $$('.tab', tabs).find(x => x.textContent === curTab);
+    const b = $('#ptab-' + NAMES.indexOf(curTab));
     if (!b) return;
     ind.style.width = b.offsetWidth + 'px'; ind.style.height = b.offsetHeight + 'px';
     ind.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop}px)`;
   }
   function renderBook(name, soft) {
     curTab = name;
-    $$('.tab', tabs).forEach(b => b.setAttribute('aria-selected', String(b.textContent === name)));
+    $$('.tab', tabs).forEach(b => { const on = b.textContent === name; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+    book.setAttribute('aria-labelledby', 'ptab-' + NAMES.indexOf(name));
     moveInd();
     book.innerHTML = BOOK[name].map(([es, en], i) => {
       const varies = typeof es === 'object', txt = varies ? es[acc] : es;
@@ -418,10 +476,7 @@
   function flagPath() {
     const w = 46, h = 58; let p = `M0 0H${w}V${h - 6}`;
     for (let x = w; x > 0; x -= w / 8) p += `L${(x - w / 16).toFixed(1)} ${h}L${(x - w / 8).toFixed(1)} ${h - 6}`;
-    p += 'Z';
-    // cutouts (even-odd): diamond, two dots, small triangle
-    p += `M23 14l7 9-7 9-7-9z M12 38a3.5 3.5 0 1 0 .1 0z M34 38a3.5 3.5 0 1 0 .1 0z M23 40l4 6h-8z M8 9h4v4H8z M34 9h4v4h-4z`;
-    return p;
+    return p + 'Z M23 14l7 9-7 9-7-9z M12 38a3.5 3.5 0 1 0 .1 0z M34 38a3.5 3.5 0 1 0 .1 0z M23 40l4 6h-8z M8 9h4v4H8z M34 9h4v4h-4z';
   }
   function buildPicado() {
     if (!picado) return;
@@ -437,38 +492,43 @@
   }
   buildPicado();
 
-  /* Confetti (fixed canvas, used by the CTA and by Nico) */
-  const fx = d.createElement('canvas');
-  fx.setAttribute('aria-hidden', 'true');
-  fx.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:150';
-  d.body.appendChild(fx);
-  const ctx = fx.getContext('2d');
+  /* Confetti: the canvas exists only while confetti is falling */
   const CC = ['#C8202A', '#F9B200', '#2E9D62', '#E86FA5', '#F28C28', '#2456B5', '#FFFFFF'];
-  let parts = [], fxOn = false, dpr = 1;
-  function sizeFx() { dpr = Math.min(2, devicePixelRatio || 1); fx.width = innerWidth * dpr; fx.height = innerHeight * dpr; }
-  sizeFx();
+  let fx = null, ctx = null, parts = [], fxOn = false, dpr = 1, lastT = 0;
+  function sizeFx() { if (!fx) return; dpr = Math.min(2, devicePixelRatio || 1); fx.width = innerWidth * dpr; fx.height = innerHeight * dpr; }
   function burst(x, y, o = {}) {
-    if (RM) return;
+    if (quiet()) return;
+    if (!fx) {
+      fx = d.createElement('canvas');
+      fx.setAttribute('aria-hidden', 'true');
+      fx.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:150';
+      d.body.appendChild(fx); ctx = fx.getContext('2d'); sizeFx();
+    }
     const n = o.n || 90, sp = o.speed || 12, a0 = (o.angle ?? -90) * Math.PI / 180, spr = (o.spread ?? 70) * Math.PI / 180;
     for (let i = 0; i < n; i++) {
       const a = a0 + (Math.random() - 0.5) * spr, v = sp * (0.55 + Math.random() * 0.75);
       parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: 6 + Math.random() * 6, h: 9 + Math.random() * 8, r: Math.random() * 6.3, vr: (Math.random() - 0.5) * 0.35, c: CC[i % CC.length], t: 0, s: Math.random() < 0.25 });
     }
-    if (!fxOn) { fxOn = true; raf(tick); }
+    if (!fxOn) { fxOn = true; lastT = performance.now(); raf(tick); }
   }
-  function tick() {
+  /* Time-based, so confetti falls at the same speed on 60 Hz and 120 Hz screens */
+  function tick(now) {
+    if (!fx) { fxOn = false; return; }
+    const k = clamp((now - lastT) / 16.667, 0, 4); lastT = now;
+    const damp = Math.pow(0.985, k);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, innerWidth, innerHeight);
-    parts = parts.filter(p => p.y < innerHeight + 30 && p.t < 260);
+    parts = quiet() ? [] : parts.filter(p => p.y < innerHeight + 30 && p.t < 260);
     for (const p of parts) {
-      p.t++; p.vx *= 0.985; p.vy = p.vy * 0.985 + 0.28; p.x += p.vx + Math.sin(p.t / 9) * 0.6; p.y += p.vy; p.r += p.vr;
+      p.t += k; p.vx *= damp; p.vy = p.vy * damp + 0.28 * k; p.x += (p.vx + Math.sin(p.t / 9) * 0.6) * k; p.y += p.vy * k; p.r += p.vr * k;
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.scale(1, Math.cos(p.t / 6));
       ctx.globalAlpha = p.t > 200 ? (260 - p.t) / 60 : 1;
       ctx.fillStyle = p.c;
       if (p.s) { ctx.beginPath(); ctx.arc(0, 0, p.w / 2.2, 0, 6.3); ctx.fill(); } else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
       ctx.restore();
     }
-    if (parts.length) raf(tick); else { fxOn = false; ctx.clearRect(0, 0, innerWidth, innerHeight); }
+    if (parts.length) raf(tick);
+    else { fxOn = false; fx.remove(); fx = null; ctx = null; }
   }
   const cta = $('#get');
   onView([cta], (el, vis, e, io) => {
@@ -493,7 +553,7 @@
     const sm = $('summary', dt), ans = $('.ans', dt);
     let anim = null;
     sm.addEventListener('click', e => {
-      if (RM || !ans.animate) return;
+      if (quiet() || !ans.animate) return;
       e.preventDefault();
       if (anim) anim.cancel();
       const ease = 'cubic-bezier(.22,1,.36,1)';
@@ -513,10 +573,49 @@
     el.classList.toggle('is-off', !vis);
   }, { rootMargin: '120px 0px' });
 
-  /* Layout-dependent bits */
-  let rz;
-  function relayout() { moveThumb(); moveInd(); sizeFx(); buildPicado(); storyUpdate(); }
-  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(relayout, 120); });
-  fontsReady.then(() => { moveThumb(); moveInd(); });
-  moveThumb(); moveInd(); onScroll();
+  /* Pause / play all motion (WCAG 2.2.2). Remembered on this device. */
+  const mt = $('#motionToggle');
+  function applyQuiet() {
+    const q = quiet();
+    root.classList.toggle('still', STILL);
+    if (mt) { mt.setAttribute('aria-pressed', String(STILL)); mt.setAttribute('aria-label', STILL ? 'Play animations' : 'Pause animations'); mt.title = STILL ? 'Play animations' : 'Pause animations'; }
+    if (q) {
+      $$('video').forEach(v => { if (!v.paused) v.pause(); if (visV.has(v)) needTap(v, true); });
+      rivePlay(false);
+    } else {
+      visV.forEach(v => playV(v));
+      const sv = svids[storyIdx]; if (storyVisible && sv) playV(sv);
+      if (rive) rivePlay(heroVisible); else idle(loadRive, { timeout: 1500 });
+    }
+    schedule();
+    root.dispatchEvent(new Event('motionchange'));
+  }
+  if (mt) mt.addEventListener('click', () => {
+    STILL = !STILL;
+    try { localStorage.setItem('hn-still', STILL ? '1' : '0'); } catch (e) {}
+    applyQuiet();
+  });
+  const onRM = () => { RM = RMQ.matches; applyQuiet(); };
+  RMQ.addEventListener ? RMQ.addEventListener('change', onRM) : RMQ.addListener && RMQ.addListener(onRM);
+  applyQuiet();
+
+  /* Layout-dependent bits. iOS fires resize when the address bar moves: ignore height-only changes. */
+  let rz, lastW = innerWidth;
+  function relayout() {
+    const wChanged = innerWidth !== lastW; lastW = innerWidth;
+    measure(); sizeFx();
+    if (wChanged) { moveThumb(); moveInd(); buildPicado(); if (rive) rive.resizeDrawingSurfaceToCanvas(); }
+    storyUpdate();
+  }
+  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(relayout, 150); });
+  if ('ResizeObserver' in window) {
+    let pend = false;
+    new ResizeObserver(() => { if (pend) return; pend = true; raf(() => { pend = false; measure(); storyUpdate(); }); }).observe(d.body);
+  }
+  fontsReady.then(() => { moveThumb(); moveInd(); measure(); storyUpdate(); });
+  addEventListener('load', () => { measure(); storyUpdate(); });
+  moveThumb(); moveInd(); measure();
+  if (DESK.matches) setStory(0);
+  DESK.addEventListener && DESK.addEventListener('change', () => { storyIdx = -1; measure(); storyUpdate(); });
+  onScroll();
 })();
