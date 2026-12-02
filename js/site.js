@@ -119,9 +119,9 @@
   /* Hero: pointer parallax and phone tilt (mouse only) */
   const hero = $('.hero'), stage = $('#stage'), heroPhone = $('.hero-phone');
   let heroVisible = true;
-  onView([hero], (el, vis) => { heroVisible = vis; rivePlay(vis && !quiet()); });
+  onView([hero], (el, vis) => { heroVisible = vis; if (vis) wakeNico(); else napNico(true); });
   if (FINE) {
-    let tx = 0, ty = 0, cx = 0, cy = 0, looping = false, pt = 0;
+    let tx = 0, ty = 0, cx = 0, cy = 0, looping = false, pt = 0, wokeAt = 0;
     const depthEls = $$('[data-depth]', stage);
     const apply = () => {
       depthEls.forEach(el => {
@@ -142,6 +142,7 @@
     hero.addEventListener('pointermove', e => {
       if (quiet()) return;
       const r = hero.getBoundingClientRect();
+      if (!awake || performance.now() - wokeAt > 1000) { wokeAt = performance.now(); wakeNico(); }
       tx = (e.clientX - r.left) / r.width - 0.5;
       ty = (e.clientY - r.top) / r.height - 0.5;
       kick();
@@ -165,6 +166,19 @@
   const nicoBox = $('#nico'), nicoCanvas = $('#nicoCanvas');
   let rive = null, vmi = null, riveRequested = false;
   function rivePlay(on) { try { if (rive) on ? rive.play() : rive.pause(); } catch (e) {} }
+  /* Calm Nico: after the greeting he rests (Rive paused, about 0% CPU) and wakes up when the mouse moves over the hero */
+  let napT = 0, restT = 0, awake = false, demo = null;
+  function napNico(now) {
+    clearTimeout(napT); clearTimeout(restT); awake = false;
+    if (demo) demo.value = false;
+    if (now === true || !demo) rivePlay(false); else restT = setTimeout(() => { if (!awake) rivePlay(false); }, 1600);
+  }
+  function wakeNico() {
+    if (!rive || quiet() || !heroVisible) return;
+    clearTimeout(restT);
+    if (!awake) { awake = true; if (demo) demo.value = true; rivePlay(true); }
+    clearTimeout(napT); napT = setTimeout(napNico, 9000);
+  }
   function initRive() {
     const R = window.rive; if (!R || !nicoCanvas) return;
     try {
@@ -181,13 +195,13 @@
             vmi = vm ? ((vm.instanceByName && vm.instanceByName('Default')) || vm.defaultInstance()) : null;
             if (vmi) {
               rive.bindViewModelInstance(vmi);
-              const a = vmi.boolean('playDemo'); if (a) a.value = true;
+              demo = vmi.boolean('playDemo'); if (demo) demo.value = true;
               const b = vmi.boolean('greetOnEntry'); if (b) b.value = true;
             }
           } catch (e) { /* keep the animation without data binding */ }
           nicoBox.classList.add('live');
           window.__nico = { ok: true, vmi: !!vmi };
-          rivePlay(heroVisible && !quiet());
+          rivePlay(false); wakeNico();
         },
         onLoadError() { window.__nico = { ok: false }; nicoCanvas.remove(); }
       });
@@ -208,6 +222,7 @@
   else addEventListener('load', () => idle(loadRive, { timeout: 2500 }));
 
   function pokeNico() {
+    wakeNico();
     try { const t = vmi && vmi.trigger('homeTap'); if (t) t.trigger(); } catch (e) {}
     gi = 0; setBubble(greet[0]);
     const r = nicoBox.getBoundingClientRect();
@@ -598,14 +613,14 @@
   function applyQuiet() {
     const q = quiet();
     root.classList.toggle('still', STILL);
-    if (mt) { mt.setAttribute('aria-pressed', String(STILL)); mt.setAttribute('aria-label', STILL ? 'Play animations' : 'Pause animations'); mt.title = STILL ? 'Play animations' : 'Pause animations'; }
+    if (mt) mt.setAttribute('aria-pressed', String(STILL));
     if (q) {
       $$('video').forEach(v => { if (!v.paused) v.pause(); if (visV.has(v)) needTap(v, true); });
-      rivePlay(false);
+      napNico(true);
     } else {
       visV.forEach(v => playV(v));
       const sv = svids[storyIdx]; if (storyVisible && sv) playV(sv);
-      if (rive) rivePlay(heroVisible); else idle(loadRive, { timeout: 1500 });
+      if (rive) wakeNico(); else if (d.readyState === 'complete') idle(loadRive, { timeout: 1500 });
     }
     schedule();
     root.dispatchEvent(new Event('motionchange'));
