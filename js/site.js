@@ -395,8 +395,7 @@
       const varies = typeof es === 'object', txt = varies ? es[acc] : es;
       return `<div class="row" style="--i:${soft ? 0 : i}"><button class="say" type="button" data-say="${txt}" aria-label="Hear ${txt}">${PLAY}</button><div><b lang="es">${txt}</b><span>${en}</span></div>${varies ? `<em class="acc">${ACC[acc].flag} ${ACC[acc].name}</em>` : ''}</div>`;
     }).join('')
-      + `<div class="row locked" aria-hidden="true" style="--i:3"><span class="say">${PLAY}</span><div><b>Más frases en la app</b><span>More phrases in the app</span></div></div>`
-      + `<a class="more" href="#get">+ more phrases in the app <span aria-hidden="true">→</span></a>`;
+      + `<a class="more" href="#get">Start learning with Nico in the app <span aria-hidden="true">→</span></a>`;
   }
   renderBook(curTab);
 
