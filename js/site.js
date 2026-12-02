@@ -15,6 +15,26 @@
   const HAS_IO = 'IntersectionObserver' in window;
   const PLAY = '<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1.2v11.6c0 .8.9 1.3 1.6.8l8.6-5.8a1 1 0 0 0 0-1.6L2.6.4C1.9-.1 1 .4 1 1.2z" fill="currentColor"/></svg>';
 
+  const afterLoad = fn => (d.readyState === "complete" ? fn() : addEventListener("load", fn, { once: true }));
+
+  /* Flag emoji: Windows shows them as letters (MX, ES, CO), so draw small flags there instead */
+  const FLAG_RE = /\uD83C[\uDDE6-\uDDFF]\uD83C[\uDDE6-\uDDFF]/g;
+  const flagsOK = (() => {
+    try {
+      const c = d.createElement("canvas"); c.width = c.height = 24;
+      const x = c.getContext("2d", { willReadFrequently: true });
+      x.textBaseline = "top"; x.font = "18px sans-serif"; x.fillText("\uD83C\uDDF2\uD83C\uDDFD", 0, 0);
+      const p = x.getImageData(0, 0, 24, 24).data;
+      for (let i = 0; i < p.length; i += 4) if (p[i + 3] > 60 && Math.abs(p[i] - p[i + 1]) > 50) return true;
+      return false;
+    } catch (e) { return true; }
+  })();
+  const FL = str => flagsOK ? str : str.replace(FLAG_RE, m => {
+    const cc = String.fromCharCode(m.codePointAt(0) - 0x1F1A5, m.codePointAt(2) - 0x1F1A5).toLowerCase();
+    return `<i class="flg flg-${cc}" aria-hidden="true"></i>`;
+  });
+  if (!flagsOK) $$(".chip span, .acc-switch .fl").forEach(el => { el.innerHTML = FL(el.textContent); });
+
   const onView = (els, cb, opts = {}) => {
     els = els.filter(Boolean);
     if (!HAS_IO) { els.forEach(el => cb(el, true)); return null; }
@@ -59,7 +79,7 @@
     v.addEventListener('click', () => (v.paused ? playV(v, true) : v.pause()));
   });
   onView($$('video.lazyv'), (v, vis) => {
-    if (vis) { visV.add(v); playV(v); }
+    if (vis) { visV.add(v); afterLoad(() => { if (visV.has(v)) playV(v); }); }
     else { visV.delete(v); if (!v.paused) v.pause(); }
   }, { threshold: 0.35 });
   onView($$('video[data-poster]'), (v, vis, e, io) => {
@@ -136,7 +156,7 @@
   let gi = 0;
   function setBubble(pair) {
     bubble.classList.remove('swap'); void bubble.offsetWidth;
-    bf.textContent = pair[0]; bt.textContent = pair[1];
+    bf.innerHTML = FL(pair[0]); bt.textContent = pair[1];
     bubble.classList.add('swap');
   }
   setInterval(() => { if (!quiet() && !d.hidden && heroVisible) { gi = (gi + 1) % greet.length; setBubble(greet[gi]); } }, 2600);
@@ -207,7 +227,7 @@
     ['¿Cuánto cuesta?', '¡Lo lograste!', '¿Para llevar o para aquí?', '¡Eso es!', '¿De dónde eres?', 'Quiero un té, por favor', '¡Buen provecho!', '¿A qué te dedicas?']
   ];
   $$('.mq-t').forEach(t => {
-    const one = MQ[+t.dataset.row].concat(MQ[+t.dataset.row]).map(s => `<span>${s}</span>`).join('');
+    const one = MQ[+t.dataset.row].concat(MQ[+t.dataset.row]).map(s => `<span>${FL(s)}</span>`).join('');
     t.innerHTML = one + one;
   });
 
@@ -464,7 +484,7 @@
     moveInd();
     book.innerHTML = BOOK[name].map(([es, en], i) => {
       const varies = typeof es === 'object', txt = varies ? es[acc] : es;
-      return `<div class="row" style="--i:${soft ? 0 : i}"><button class="say" type="button" data-say="${txt}" aria-label="Hear ${txt}">${PLAY}</button><div><b lang="es">${txt}</b><span>${en}</span></div>${varies ? `<em class="acc">${ACC[acc].flag} ${ACC[acc].name}</em>` : ''}</div>`;
+      return `<div class="row" style="--i:${soft ? 0 : i}"><button class="say" type="button" data-say="${txt}" aria-label="Hear ${txt}">${PLAY}</button><div><b lang="es">${txt}</b><span>${en}</span></div>${varies ? `<em class="acc">${FL(ACC[acc].flag)} ${ACC[acc].name}</em>` : ''}</div>`;
     }).join('')
       + `<a class="more" href="#get">Start learning with Nico in the app <span aria-hidden="true">→</span></a>`;
   }
