@@ -19,17 +19,15 @@
 <meta name="theme-color" content="#FBF1DC">
 <link rel="icon" href="a/icon.png">
 <link rel="apple-touch-icon" href="a/icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,900&display=swap" rel="stylesheet">
+<link rel="preload" href="f/nunito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="a/n/vila-desktop.webp" media="(min-width: 761px)">
 <link rel="preload" as="image" href="a/n/vila-celular.webp" media="(max-width: 760px)">
-<link rel="stylesheet" href="css/site.css?v=4">
+<link rel="stylesheet" href="css/site.css?v=5">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"HeyNico! Learning Spanish","operatingSystem":"iOS","applicationCategory":"EducationalApplication","description":"Learn Spanish for real-life conversations with a personalized learning path, everyday expressions, slang and your choice of Mexican, Spain or Colombian Spanish.","downloadUrl":"https://apps.apple.com/us/app/heynico-learning-spanish/id6836508787","offers":[{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Free download"},{"@type":"Offer","price":"9.99","priceCurrency":"USD","description":"HeyNico Premium Monthly"},{"@type":"Offer","price":"59.99","priceCurrency":"USD","description":"HeyNico Annual"}]}
 </script>
 <script>document.documentElement.classList.add('js')</script>
-<script defer src="js/site.js?v=4"></script>
+<script defer src="js/site.js?v=5"></script>
 </head>
 <body>
 <div class="progress" aria-hidden="true"><i></i></div>
@@ -80,11 +78,11 @@
       <div class="glow" aria-hidden="true"></div>
       <div class="phone hero-phone" data-depth="6">
         <div class="scr">
-          <video class="lazyv" data-src="v/reel.mp4" poster="v/reel.jpg" muted loop playsinline preload="none" aria-label="A walk through the HeyNico app: welcome, choosing an accent, the home screen, a café lesson, a listening exercise and a medal."></video>
+          <video class="lazyv" data-src="v/reel.mp4" poster="v/reel.webp" muted loop playsinline preload="none" aria-label="A walk through the HeyNico app: welcome, choosing an accent, the home screen, a café lesson, a listening exercise and a medal."></video>
         </div>
       </div>
       <div class="nico" id="nico" data-depth="14" role="button" tabindex="0" aria-label="Say hi to Nico">
-        <img src="a/n/repouso.webp" alt="Nico, the HeyNico mascot" width="512" height="600">
+        <div class="poses"><img class="pose-a" src="a/n/repouso.webp" alt="Nico, the HeyNico mascot" width="480" height="562" fetchpriority="high"><img class="pose-b" src="a/n/aceno.webp" alt="" width="480" height="563"></div>
         <canvas id="nicoCanvas" width="512" height="600" aria-hidden="true"></canvas>
         <div class="bubble" aria-hidden="true"><span class="flag" id="bubbleFlag">👋</span><b id="bubbleTxt">¡Hola!</b></div>
       </div>
@@ -125,7 +123,7 @@
       <div class="acc-cards" id="accCards" aria-live="polite"></div>
       <div class="acc-side rv">
         <div class="phone sm" data-tilt>
-          <div class="scr"><video class="lazyv" data-src="v/accent.mp4" poster="v/accent.jpg" muted loop playsinline preload="none" aria-label="Choose your accent screen: Mexican Spanish, Colombian Spanish or Spanish from Spain."></video></div>
+          <div class="scr"><video class="lazyv" data-src="v/accent.mp4" data-poster="v/accent.webp" muted loop playsinline preload="none" aria-label="Choose your accent screen: Mexican Spanish, Colombian Spanish or Spanish from Spain."></video></div>
         </div>
         <img class="acc-nico" src="a/n/professor-varinha.webp" alt="" width="1158" height="1358" loading="lazy">
       </div>
@@ -177,28 +175,28 @@
           <h3>Tell Nico what you want, <span class="hl">and your path adapts.</span></h3>
           <p>Your level, why you're learning, the topics you love, how much time you have and the accent you want to speak.</p>
           <ul class="checks"><li>4 levels, from beginner to advanced</li><li>27 topics, from travel to gaming</li><li>5 to 30 minutes a day</li></ul>
-          <div class="m-media"><div class="phone sm"><div class="scr"><video class="lazyv" data-src="v/onboard.mp4" poster="v/onboard.jpg" muted loop playsinline preload="none" aria-label="Onboarding: level, reason, topics, daily time and accent."></video></div></div></div>
+          <div class="m-media"><div class="phone sm"><div class="scr"><video class="lazyv" data-src="v/onboard.mp4" data-poster="v/onboard.webp" muted loop playsinline preload="none" aria-label="Onboarding: level, reason, topics, daily time and accent."></video></div></div></div>
         </li>
         <li class="sstep" data-i="1">
           <div class="num">02</div>
           <h3>Learn in real situations, <span class="hl">from day one.</span></h3>
           <p>Each lesson is a moment you'll live, like ordering your first coffee. Hear the phrase, see what it means and slow it down when you need to.</p>
           <ul class="checks"><li>Spanish audio in every exercise</li><li>Slow playback at 0.75×</li><li>Save the phrases you want to keep</li></ul>
-          <div class="m-media"><div class="phone sm"><div class="scr"><video class="lazyv" data-src="v/order.mp4" poster="v/order.jpg" muted loop playsinline preload="none" aria-label="Lesson Your First Order: Quiero un té, por favor and Un café, por favor."></video></div></div></div>
+          <div class="m-media"><div class="phone sm"><div class="scr"><video class="lazyv" data-src="v/order.mp4" data-poster="v/order.webp" muted loop playsinline preload="none" aria-label="Lesson Your First Order: Quiero un té, por favor and Un café, por favor."></video></div></div></div>
         </li>
         <li class="sstep" data-i="2">
           <div class="num">03</div>
           <h3>Train your ear, <span class="hl">then build it yourself.</span></h3>
           <p>Listen and pick the right picture. Then put the words in order to build exactly what you heard.</p>
           <ul class="checks"><li>Listen and choose the picture</li><li>Build what you hear, word by word</li><li>Instant feedback: ¡Eso es!</li></ul>
-          <div class="m-media"><div class="phone sm"><div class="scr"><video class="lazyv" data-src="v/listen.mp4" poster="v/listen.jpg" muted loop playsinline preload="none" aria-label="Listening exercise: listen and choose the matching image."></video></div></div></div>
+          <div class="m-media"><div class="phone sm"><div class="scr"><video class="lazyv" data-src="v/listen.mp4" data-poster="v/listen.webp" muted loop playsinline preload="none" aria-label="Listening exercise: listen and choose the matching image."></video></div></div></div>
         </li>
         <li class="sstep" data-i="3">
           <div class="num">04</div>
           <h3>Small steps, <span class="hl">real confidence.</span></h3>
           <p>Finish a lesson, unlock a medal and keep the phrases you just learned. A daily goal and a journey map show how far you've come.</p>
           <ul class="checks"><li>Medals for your milestones</li><li>Daily goal and study days</li><li>Your phrases, ready to review</li></ul>
-          <div class="m-media"><div class="phone sm"><div class="scr"><video class="lazyv" data-src="v/medal.mp4" poster="v/medal.jpg" muted loop playsinline preload="none" aria-label="Medal unlocked: My First Order, then the list of phrases learned."></video></div></div></div>
+          <div class="m-media"><div class="phone sm"><div class="scr"><video class="lazyv" data-src="v/medal.mp4" data-poster="v/medal.webp" muted loop playsinline preload="none" aria-label="Medal unlocked: My First Order, then the list of phrases learned."></video></div></div></div>
         </li>
       </ol>
 
@@ -208,10 +206,10 @@
           <div class="ring"></div>
           <div class="phone">
             <div class="scr">
-              <video data-src="v/onboard.mp4" poster="v/onboard.jpg" muted loop playsinline preload="none"></video>
-              <video data-src="v/order.mp4" poster="v/order.jpg" muted loop playsinline preload="none"></video>
-              <video data-src="v/listen.mp4" poster="v/listen.jpg" muted loop playsinline preload="none"></video>
-              <video data-src="v/medal.mp4" poster="v/medal.jpg" muted loop playsinline preload="none"></video>
+              <video data-src="v/onboard.mp4" data-poster="v/onboard.webp" muted loop playsinline preload="none"></video>
+              <video data-src="v/order.mp4" data-poster="v/order.webp" muted loop playsinline preload="none"></video>
+              <video data-src="v/listen.mp4" data-poster="v/listen.webp" muted loop playsinline preload="none"></video>
+              <video data-src="v/medal.mp4" data-poster="v/medal.webp" muted loop playsinline preload="none"></video>
             </div>
           </div>
           <img class="snico" src="a/n/boas-vindas.webp" alt="" loading="lazy">
@@ -241,7 +239,7 @@
       <div class="inside-phone rv">
         <div class="phone" data-tilt>
           <div class="scr" id="insideScr">
-            <img data-n="home" src="a/s/home.jpg" alt="HeyNico Home: ¡Hola!, Your First Order, daily goal and this week's study days" class="on" width="384" height="800">
+            <img data-n="home" loading="lazy" src="a/s/home.webp" alt="HeyNico Home: ¡Hola!, Your First Order, daily goal and this week's study days" class="on" width="384" height="800">
           </div>
         </div>
         <img class="inside-nico" src="a/n/joinha-com-brilhos.webp" alt="" loading="lazy" width="480" height="480">
@@ -274,7 +272,7 @@
       <h2 class="rv">What <span class="hl sw">really</span> changes.</h2>
       <p class="lead rv">Not another vocabulary app. A path to the conversations you actually want to have.</p>
       <div class="cmp-phone rv">
-        <div class="phone sm" data-tilt><div class="scr"><video class="lazyv" data-src="v/complete.mp4" poster="v/complete.jpg" muted loop playsinline preload="none" aria-label="¡Lo lograste! Mini-course complete, then your plan is ready."></video></div></div>
+        <div class="phone sm" data-tilt><div class="scr"><video class="lazyv" data-src="v/complete.mp4" data-poster="v/complete.webp" muted loop playsinline preload="none" aria-label="¡Lo lograste! Mini-course complete, then your plan is ready."></video></div></div>
         <img class="cmp-nico" src="a/n/acerto-com-brilhos.webp" alt="" loading="lazy" width="480" height="480">
       </div>
     </div>

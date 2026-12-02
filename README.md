@@ -6,10 +6,11 @@ Legal pages stay at https://heynico-spanish.web.app (terms, privacy, support, de
 
 ## Files
 - `index.html`, `css/site.css`, `js/site.js`: the page. No build step, no dependencies.
-- `a/n/`: Nico poses and village scenes (transparent WebP from the official kit).
-- `a/s/`: app screens taken from the app demo recording (status bar cropped).
-- `v/`: short muted app clips (H.264) with poster frames. They load only when visible.
-- `r/`: Rive runtime and `nico.riv` (hero wave). Loaded after the page, skipped with reduced motion or data saver.
+- `a/n/`: Nico poses and village scenes (transparent WebP from the official kit, resized to 2x display size).
+- `a/s/`: app screens (WebP) taken from the app demo recording (status bar cropped).
+- `v/`: short muted app clips (H.264, x264 veryslow CRF 31-32) with WebP posters. Clips and posters load only near the viewport.
+- `r/`: Rive canvas-lite runtime and `nico.riv` (hero wave). Only on screens 900px+ with a good connection, after the page loads; phones get a CSS two-pose wave.
+- `f/nunito.woff2`: self-hosted Nunito variable (latin).
 - `a/og.jpg`: 1200×630 share image.
 
 ## Motion

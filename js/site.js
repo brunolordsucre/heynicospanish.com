@@ -38,6 +38,9 @@
     else if (!v.paused) v.pause();
   }, { threshold: 0.35 });
   $$('video').forEach(v => v.addEventListener('click', () => (v.paused ? playV(v) : v.pause())));
+  onView($$('video[data-poster]'), (v, vis, e, io) => {
+    if (!vis) return; v.poster = v.dataset.poster; io && io.unobserve(v);
+  }, { rootMargin: '900px 0px' });
 
   /* Scroll: progress, nav, hero parallax, story */
   const prog = $('.progress'), nav = $('.nav'), scene = $('.hero-bg .scene');
@@ -138,8 +141,11 @@
     } catch (e) { window.__nico = { ok: false, err: String(e) }; }
   }
   function loadRive() {
+    // Rive is an upgrade for big screens on good connections; phones keep the light CSS wave.
     const c = navigator.connection;
-    if (RM || (c && (c.saveData || /2g/.test(c.effectiveType || '')))) return;
+    const bigScreen = matchMedia('(min-width: 900px)').matches;
+    const goodNet = !c || (!c.saveData && (!c.effectiveType || c.effectiveType === '4g'));
+    if (RM || !bigScreen || !goodNet || (navigator.hardwareConcurrency || 4) < 4) return;
     const s = d.createElement('script'); s.src = 'r/rive.js'; s.async = true; s.onload = initRive;
     d.head.appendChild(s);
   }
@@ -152,7 +158,11 @@
     gi = 0; setBubble(greet[0]);
     const r = nicoBox.getBoundingClientRect();
     burst(r.left + r.width * 0.5, r.top + r.height * 0.25, { n: 46, speed: 9, angle: -90, spread: 160 });
-    if (!rive && !RM) { nicoBox.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-18px) rotate(-4deg)' }, { transform: 'translateY(0)' }], { duration: 500, easing: 'cubic-bezier(.34,1.56,.64,1)' }); }
+    if (!rive && !RM) {
+      nicoBox.classList.remove('hi'); void nicoBox.offsetWidth; nicoBox.classList.add('hi');
+      clearTimeout(pokeNico.t); pokeNico.t = setTimeout(() => nicoBox.classList.remove('hi'), 1300);
+      nicoBox.animate([{ translate: '0 0' }, { translate: '0 -18px' }, { translate: '0 0' }], { duration: 520, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+    }
   }
   nicoBox.addEventListener('click', pokeNico);
   nicoBox.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pokeNico(); } });
@@ -343,7 +353,7 @@
     const reveal = () => $$('img', scr).forEach(x => x.classList.toggle('on', x === img));
     if (!img) {
       img = new Image(); img.alt = ALT[name] || ''; img.dataset.n = name; img.width = 384; img.height = 800;
-      img.src = `a/s/${name}.jpg`; scr.appendChild(img);
+      img.src = `a/s/${name}.webp`; scr.appendChild(img);
       (img.decode ? img.decode() : Promise.resolve()).then(reveal, reveal);
     } else reveal();
     if (user) fPausedUntil = Date.now() + 12000;
@@ -362,7 +372,10 @@
     if (FINE) f.addEventListener('mouseenter', () => { if (fi !== i) showFeat(i, true); else fPausedUntil = Date.now() + 12000; });
   });
   onView([$('.inside')], (el, vis) => { insideVisible = vis; if (vis) schedule(); else { clearTimeout(fTimer); feats.forEach(x => x.classList.remove('run')); } }, { threshold: 0.35 });
-  idle(() => Object.keys(ALT).forEach(n => { const im = new Image(); im.src = `a/s/${n}.jpg`; }), { timeout: 4000 });
+  onView([$('.inside')], (el, vis, e, io) => {
+    if (!vis) return; io && io.unobserve(el);
+    Object.keys(ALT).forEach(n => { const im = new Image(); im.src = `a/s/${n}.webp`; });
+  }, { rootMargin: '900px 0px' });
 
   /* Phrasebook */
   const BOOK = {
@@ -494,6 +507,11 @@
       }
     });
   });
+
+  /* Pause CSS loops in sections that are off screen */
+  onView($$('.hero, .mq-wrap, .accents, .how, .inside-sec, .compare, .cta, .faq-sec, footer'), (el, vis) => {
+    el.classList.toggle('is-off', !vis);
+  }, { rootMargin: '120px 0px' });
 
   /* Layout-dependent bits */
   let rz;
