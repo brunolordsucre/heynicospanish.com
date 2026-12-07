@@ -2,3 +2,11 @@ User-agent: *
 Allow: /
 
 Sitemap: https://heynicospanish.com/sitemap.xml
+Sitemap: https://heynicospanish.com/sitemap-de.xml
+Sitemap: https://heynicospanish.com/sitemap-fr.xml
+Sitemap: https://heynicospanish.com/sitemap-it.xml
+Sitemap: https://heynicospanish.com/sitemap-nl.xml
+Sitemap: https://heynicospanish.com/sitemap-ru.xml
+Sitemap: https://heynicospanish.com/sitemap-ja.xml
+Sitemap: https://heynicospanish.com/sitemap-zh-hans.xml
+Sitemap: https://heynicospanish.com/sitemap-ar.xml

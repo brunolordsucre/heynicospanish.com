@@ -1,0 +1,37 @@
+/* HeyNico · versões em outros idiomas: seletor de idioma, fontes e ajustes de direção (RTL). Carregado depois de site.css / learn.css. */
+@font-face{font-family:Nunito;src:url(../f/nunito-cyrillic.woff2) format('woff2');font-weight:200 1000;font-style:normal;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+
+/* Seletor de idioma, discreto, no fim do rodapé */
+.langs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:14px;font-size:13px}
+.langs svg{width:15px;height:15px;flex:none;opacity:.7;fill:none;stroke:currentColor;stroke-width:1.4}
+footer .langs a{display:inline;margin:0;font-weight:700;opacity:.72;transform:none}
+footer .langs a:hover{opacity:1;transform:none;text-decoration:underline}
+footer .langs a[aria-current]{opacity:1;color:#fff;font-weight:900}
+
+/* Japonês, chinês e árabe: a Nunito não tem esses caracteres; usa as fontes do sistema */
+html:lang(ja) body{font-family:Nunito,"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,"Noto Sans JP",system-ui,sans-serif}
+html:lang(zh-Hans) body{font-family:Nunito,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif}
+html:lang(ar) body{font-family:Nunito,"SF Arabic","Geeza Pro","Noto Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif}
+html:lang(ja),html:lang(zh-Hans){line-break:strict}
+/* espaçamento entre letras quebra a escrita árabe e atrapalha CJK */
+html:lang(ar) *,html:lang(ja) *,html:lang(zh-Hans) *{letter-spacing:0!important}
+
+/* Título animado da landing: frases com mais de duas palavras */
+.title .ln:nth-child(1) .w:nth-child(3){transition-delay:.19s}
+.title .ln:nth-child(1) .w:nth-child(n+4){transition-delay:.22s}
+.title .ln:nth-child(2) .w:nth-child(3){transition-delay:.38s}
+.title .ln:nth-child(2) .w:nth-child(n+4){transition-delay:.42s}
+
+/* Árabe (da direita para a esquerda) */
+[dir=rtl] .skip{left:auto;right:-999px}
+[dir=rtl] .skip:focus{right:12px}
+[dir=rtl] footer a:hover{transform:translateX(-4px)}
+[dir=rtl] .langs a:hover{transform:none}
+[dir=rtl] .tbl td,[dir=rtl] .tbl th{text-align:right}
+/* a ilustração do topo vira de lado: o texto fica sobre o céu, como no inglês */
+[dir=rtl] .hero-bg{transform:scaleX(-1)}
+/* trechos em espanhol/inglês dentro do árabe: cada um com a própria direção (pontuação no lugar certo) */
+[dir=rtl] [lang^=es]{direction:ltr;unicode-bidi:isolate}
+[dir=rtl] :is(b,strong,em,i,s,code,cite,q,summary),[dir=rtl] .tbl td,[dir=rtl] .mq-t>*,[dir=rtl] .chip,[dir=rtl] .bubble{unicode-bidi:plaintext}
+/* menu das páginas do /learn/ em telas estreitas: rótulos traduzidos mais longos (ru, fr) não podem empurrar a página para o lado */
+@media(max-width:430px){html:not([lang^=en]) .nav-in{gap:12px;padding-left:12px}html:not([lang^=en]) .nav-in .btn{padding:10px 13px;font-size:14px}}
