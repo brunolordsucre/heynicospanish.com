@@ -157,3 +157,15 @@ footer .tag{opacity:.8;font-weight:700;margin-top:12px}
 .pv b{color:#FCD34D}
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Article and lesson mascots. Keep the transparent poster for reduced motion. */
+@media (prefers-reduced-motion:no-preference){
+  img[src$="/a/n/lendo.webp"]{content:url("/a/cast/study.webp")}
+  img[src$="/a/n/aceno-vila.webp"]{content:url("/a/cast/move.webp")}
+  img[src$="/a/n/retrato-piscando.webp"]{content:url("/a/cast/help.webp")}
+  img[src$="/a/n/explorador.webp"]{content:url("/a/cast/travel.webp")}
+  img[src$="/a/n/bracos-abertos.webp"]{content:url("/a/cast/family.webp")}
+  img[src$="/a/n/professor-varinha.webp"]{content:url("/a/cast/accent.webp")}
+  img[src$="/a/n/conquista.webp"]{content:url("/a/cast/cheer.webp")}
+  img[src$="/a/n/joinha-com-brilhos.webp"]{content:url("/a/cast/features.webp")}
+}

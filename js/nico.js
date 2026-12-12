@@ -63,3 +63,57 @@ window.createNico = (box, quiet) => {
   sync();
   return () => { sync(); if (active && video.readyState >= 2) video.currentTime = 0.45; };
 };
+
+// Play one gesture per appearance. The four story poses share the same
+// viewport position, so only start the one selected by the story timeline.
+(() => {
+  // Small screens use a separate phone in each step instead of the sticky stage.
+  const poses = document.querySelectorAll('.snico');
+  document.querySelectorAll('.sstep .m-media').forEach((slot, i) => {
+    if (!poses[i]) return;
+    const pose = poses[i].cloneNode(false);
+    pose.className = 'mobile-gesture';
+    slot.append(pose);
+  });
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const visible = new Set();
+  const timers = new Map();
+  function update(img) {
+    const active = visible.has(img) && !document.hidden && !motion.matches &&
+      !document.documentElement.classList.contains('still') && !navigator.connection?.saveData &&
+      (!img.matches('.snico') || img.matches('.on'));
+    const base = '/a/cast/' + img.dataset.gesture;
+    if (!active) {
+      img.onload = null;
+      clearTimeout(timers.get(img));
+      timers.delete(img);
+      img.src = base + '-still.webp';
+    } else if (!timers.has(img)) {
+      const card = img.closest('.card');
+      const delay = card ? [...document.querySelectorAll('.card .art img')].indexOf(img) % 3 * 320 : 0;
+      timers.set(img, setTimeout(() => {
+        img.onload = () => {
+          img.onload = null;
+          timers.set(img, setTimeout(() => { img.src = base + '-still.webp'; }, 2150));
+        };
+        img.src = base + '.webp';
+      }, delay));
+    }
+  }
+  if (!window.IntersectionObserver) return;
+  const observer = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (isIntersecting) visible.add(target); else visible.delete(target);
+      update(target);
+    }
+  });
+  const changes = new MutationObserver(entries => entries.forEach(e => update(e.target)));
+  document.querySelectorAll('img[data-gesture]').forEach(img => {
+    observer.observe(img);
+    if (img.matches('.snico')) changes.observe(img, {attributes:true, attributeFilter:['class']});
+  });
+  const refresh = () => visible.forEach(update);
+  document.addEventListener('visibilitychange', refresh);
+  document.documentElement.addEventListener('motionchange', refresh);
+  motion.addEventListener?.('change', refresh);
+})();
