@@ -1,4 +1,4 @@
-/* HeyNico! landing page motion. No dependencies; Rive loads lazily for the hero on big screens. */
+/* HeyNico! landing page motion. */
 (() => {
   'use strict';
   const d = document, root = d.documentElement;
@@ -119,9 +119,9 @@
   /* Hero: pointer parallax and phone tilt (mouse only) */
   const hero = $('.hero'), stage = $('#stage'), heroPhone = $('.hero-phone');
   let heroVisible = true;
-  onView([hero], (el, vis) => { heroVisible = vis; if (vis) wakeNico(); else napNico(true); });
+  onView([hero], (el, vis) => { heroVisible = vis; });
   if (FINE) {
-    let tx = 0, ty = 0, cx = 0, cy = 0, looping = false, pt = 0, wokeAt = 0;
+    let tx = 0, ty = 0, cx = 0, cy = 0, looping = false, pt = 0;
     const depthEls = $$('[data-depth]', stage);
     const apply = () => {
       depthEls.forEach(el => {
@@ -142,7 +142,6 @@
     hero.addEventListener('pointermove', e => {
       if (quiet()) return;
       const r = hero.getBoundingClientRect();
-      if (!awake || performance.now() - wokeAt > 1000) { wokeAt = performance.now(); wakeNico(); }
       tx = (e.clientX - r.left) / r.width - 0.5;
       ty = (e.clientY - r.top) / r.height - 0.5;
       kick();
@@ -162,74 +161,14 @@
   }
   setInterval(() => { if (!quiet() && !d.hidden && heroVisible) { gi = (gi + 1) % greet.length; setBubble(greet[gi]); } }, 2600);
 
-  /* Rive Nico: big screens with a good connection only; everyone else keeps the CSS two-pose wave */
-  const nicoBox = $('#nico'), nicoCanvas = $('#nicoCanvas');
-  let rive = null, vmi = null, riveRequested = false;
-  function rivePlay(on) { try { if (rive) on ? rive.play() : rive.pause(); } catch (e) {} }
-  /* Calm Nico: after the greeting he rests (Rive paused, about 0% CPU) and wakes up when the mouse moves over the hero */
-  let napT = 0, restT = 0, awake = false, demo = null;
-  function napNico(now) {
-    clearTimeout(napT); clearTimeout(restT); awake = false;
-    if (demo) demo.value = false;
-    if (now === true || !demo) rivePlay(false); else restT = setTimeout(() => { if (!awake) rivePlay(false); }, 1600);
-  }
-  function wakeNico() {
-    if (!rive || quiet() || !heroVisible) return;
-    clearTimeout(restT);
-    if (!awake) { awake = true; if (demo) demo.value = true; rivePlay(true); }
-    clearTimeout(napT); napT = setTimeout(napNico, 9000);
-  }
-  function initRive() {
-    const R = window.rive; if (!R || !nicoCanvas) return;
-    try {
-      R.RuntimeLoader.setWasmUrl('r/rive.wasm');
-      try { R.Rive.suppressDeprecationWarnings = ['state-machines-param']; } catch (e) {}
-      rive = new R.Rive({
-        src: 'r/nico.riv', canvas: nicoCanvas, artboard: 'NicoAcenoDuasPoses', stateMachines: 'NicoAcenoController',
-        autoplay: true, autoBind: false,
-        layout: new R.Layout({ fit: R.Fit.Contain, alignment: R.Alignment.BottomCenter }),
-        onLoad() {
-          rive.resizeDrawingSurfaceToCanvas();
-          try {
-            const vm = rive.viewModelByName && rive.viewModelByName('NicoAcenoVM');
-            vmi = vm ? ((vm.instanceByName && vm.instanceByName('Default')) || vm.defaultInstance()) : null;
-            if (vmi) {
-              rive.bindViewModelInstance(vmi);
-              demo = vmi.boolean('playDemo'); if (demo) demo.value = true;
-              const b = vmi.boolean('greetOnEntry'); if (b) b.value = true;
-            }
-          } catch (e) { /* keep the animation without data binding */ }
-          nicoBox.classList.add('live');
-          window.__nico = { ok: true, vmi: !!vmi };
-          rivePlay(false); wakeNico();
-        },
-        onLoadError() { window.__nico = { ok: false }; nicoCanvas.remove(); }
-      });
-    } catch (e) { window.__nico = { ok: false, err: String(e) }; }
-  }
-  function loadRive() {
-    if (riveRequested || quiet()) return;
-    const c = navigator.connection;
-    const bigScreen = matchMedia('(min-width: 900px)').matches;
-    const goodNet = !c || (!c.saveData && (!c.effectiveType || c.effectiveType === '4g'));
-    if (!bigScreen || !goodNet || (navigator.hardwareConcurrency || 4) < 4) return;
-    riveRequested = true;
-    const s = d.createElement('script'); s.src = 'r/rive.js'; s.async = true; s.onload = initRive;
-    d.head.appendChild(s);
-  }
-  const idle = window.requestIdleCallback || (fn => setTimeout(fn, 1200));
-  if (d.readyState === 'complete') idle(loadRive, { timeout: 2500 });
-  else addEventListener('load', () => idle(loadRive, { timeout: 2500 }));
-
+  const nicoBox = $('#nico');
+  const greetNico = window.createNico?.(nicoBox, quiet);
   function pokeNico() {
-    wakeNico();
-    try { const t = vmi && vmi.trigger('homeTap'); if (t) t.trigger(); } catch (e) {}
+    greetNico?.();
     gi = 0; setBubble(greet[0]);
     const r = nicoBox.getBoundingClientRect();
     burst(r.left + r.width * 0.5, r.top + r.height * 0.25, { n: 46, speed: 9, angle: -90, spread: 160 });
-    if (!rive && !quiet()) {
-      nicoBox.classList.remove('hi'); void nicoBox.offsetWidth; nicoBox.classList.add('hi');
-      clearTimeout(pokeNico.t); pokeNico.t = setTimeout(() => nicoBox.classList.remove('hi'), 1300);
+    if (!quiet()) {
       nicoBox.animate([{ translate: '0 0' }, { translate: '0 -18px' }, { translate: '0 0' }], { duration: 520, easing: 'cubic-bezier(.34,1.56,.64,1)' });
     }
   }
@@ -616,11 +555,9 @@
     if (mt) mt.setAttribute('aria-pressed', String(STILL));
     if (q) {
       $$('video').forEach(v => { if (!v.paused) v.pause(); if (visV.has(v)) needTap(v, true); });
-      napNico(true);
     } else {
       visV.forEach(v => playV(v));
       const sv = svids[storyIdx]; if (storyVisible && sv) playV(sv);
-      if (rive) wakeNico(); else if (d.readyState === 'complete') idle(loadRive, { timeout: 1500 });
     }
     schedule();
     root.dispatchEvent(new Event('motionchange'));
@@ -639,7 +576,7 @@
   function relayout() {
     const wChanged = innerWidth !== lastW; lastW = innerWidth;
     measure(); sizeFx();
-    if (wChanged) { moveThumb(); moveInd(); buildPicado(); if (rive) rive.resizeDrawingSurfaceToCanvas(); }
+    if (wChanged) { moveThumb(); moveInd(); buildPicado(); }
     storyUpdate();
   }
   addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(relayout, 150); });

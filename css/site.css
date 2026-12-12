@@ -136,19 +136,13 @@ section{position:relative;padding:112px 0;scroll-margin-top:80px}
 .nico{position:absolute;z-index:3;left:-6%;bottom:-6px;width:230px;aspect-ratio:512/600;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .js .nico{opacity:0;transform:translateY(40px) scale(.8);transition:opacity .7s var(--ease) .7s,transform 1s var(--spring) .7s}
 .ready .nico{opacity:1;transform:none}
-.nico .poses{position:absolute;inset:0;transform-origin:50% 100%;animation:float 5s ease-in-out infinite}
-.nico img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 20px 22px rgba(70,32,15,.22))}
-.nico .pose-b{opacity:0}
-.ready .nico .pose-b{animation:wave 6s steps(1,end) 1.6s infinite}
-.ready .nico .poses{animation:float 5s ease-in-out infinite,hello 6s var(--ease) 1.6s infinite}
-.nico.hi .pose-b{animation:wave-fast 1.2s steps(1,end) 1}
-@keyframes wave{0%{opacity:1}6%{opacity:0}12%{opacity:1}18%{opacity:0}24%{opacity:1}30%,100%{opacity:0}}
-@keyframes wave-fast{0%{opacity:1}20%{opacity:0}40%{opacity:1}60%{opacity:0}80%{opacity:1}100%{opacity:0}}
-@keyframes hello{0%{rotate:0deg}6%{rotate:-3deg}12%{rotate:2deg}18%{rotate:-2deg}24%{rotate:1deg}30%,100%{rotate:0deg}}
-.nico canvas{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 20px 22px rgba(70,32,15,.22))}
+.nico .poses{position:absolute;inset:0}
+.nico img,.nico canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 12px rgba(70,32,15,.2))}
+.nico canvas{visibility:hidden}
+.nico.live canvas{visibility:visible}
 .nico.live .poses{visibility:hidden}
 .nico:active .poses{scale:.96}
-.bubble{position:absolute;left:58%;top:-8%;display:flex;align-items:center;gap:8px;white-space:nowrap;background:#fff;border:1px solid var(--line);border-radius:20px 20px 20px 6px;padding:9px 16px 9px 11px;box-shadow:0 14px 30px rgba(70,32,15,.16);font-size:18px;color:var(--brown);transform-origin:0 100%}
+.bubble{position:absolute;left:58%;bottom:100%;display:flex;align-items:center;gap:8px;white-space:nowrap;background:#fff;border:1px solid var(--line);border-radius:20px 20px 20px 6px;padding:9px 16px 9px 11px;box-shadow:0 14px 30px rgba(70,32,15,.16);font-size:18px;color:var(--brown);transform-origin:0 100%}
 .js .bubble{opacity:0;transform:scale(.4)}
 .ready .bubble{animation:pop-in .7s var(--spring) 1.4s forwards}
 .bubble b{font-weight:900;display:inline-block;min-width:4ch}
@@ -183,7 +177,7 @@ section{position:relative;padding:112px 0;scroll-margin-top:80px}
   .stage{min-height:500px;margin:0 -8px}
   .hero-phone{width:236px}
   .nico{width:168px;left:-2%;bottom:-10px}
-  .bubble{font-size:16px;left:44%;top:-12%}
+  .bubble{font-size:16px;left:44%}
   .chip{font-size:13px;padding:7px 12px 7px 8px}
   .chip .ic{width:28px;height:28px;font-size:15px}
   .chip>span:not(.ic){font-size:15px}
