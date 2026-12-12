@@ -94,7 +94,7 @@ window.createNico = (box, quiet) => {
       timers.set(img, setTimeout(() => {
         img.onload = () => {
           img.onload = null;
-          timers.set(img, setTimeout(() => { img.src = base + '-still.webp'; }, 2150));
+          timers.set(img, setTimeout(() => { img.src = base + '-still.webp'; }, img.dataset.gesture === 'accent' ? 2900 : 2150));
         };
         img.src = base + '.webp';
       }, delay));
