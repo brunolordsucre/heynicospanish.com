@@ -472,4 +472,4 @@ footer .tag{opacity:.8;font-weight:700;margin-top:12px}
 .mobile-gesture{position:absolute;z-index:3;bottom:1%;right:max(0px,50% - 204px);width:clamp(82px,26vw,122px);filter:drop-shadow(0 9px 8px #46200f22);pointer-events:none}
 .acc-nico{scale:-1 1}
 
-@media(min-width:861px) and (max-width:1320px){.inside-nico{width:160px;left:-62px}}
+@media(min-width:861px){.inside-nico{width:160px;left:-62px}}
