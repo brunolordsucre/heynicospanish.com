@@ -169,3 +169,13 @@ footer .tag{opacity:.8;font-weight:700;margin-top:12px}
   img[src$="/a/n/conquista.webp"]{content:url("/a/cast/cheer.webp")}
   img[src$="/a/n/joinha-com-brilhos.webp"]{content:url("/a/cast/features.webp")}
 }
+
+/* App strip: discreet "download on the App Store" band at the top of each article */
+.app-strip{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 14px;margin:0 0 26px;padding:10px 16px 10px 12px;border:1px solid var(--line);border-radius:20px;background:var(--cream)}
+.as-nico{width:43px;height:56px;filter:drop-shadow(0 6px 8px rgba(70,32,15,.16))}
+.as-text{display:flex;flex-direction:column;gap:2px;margin:0;min-width:0}
+.as-text strong{font-size:16px;line-height:1.25;font-weight:900;color:var(--brown)}
+.as-text span{font-size:13.5px;line-height:1.35;font-weight:700;color:var(--muted)}
+.as-badge{display:block;line-height:0;border-radius:9px}
+.as-badge img{height:40px;width:auto}
+@media(max-width:560px){.app-strip{grid-template-columns:auto 1fr;padding:12px 14px}.as-badge{grid-column:1 / -1;justify-self:start;margin-top:4px}}
