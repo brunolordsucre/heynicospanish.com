@@ -49,7 +49,7 @@ window.createNico = (box, quiet) => {
     if (active) return;
     active = true;
     lastTime = -1;
-    if (!video.src) video.src = '/v/nico-hola.mp4';
+    if (!video.src) video.src = '/v/nico-hola-hd.mp4';
     video.play().catch(e => { if (e.name !== 'AbortError') stop(); });
     paint();
   }
@@ -77,33 +77,43 @@ window.createNico = (box, quiet) => {
   });
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const visible = new Set();
-  const timers = new Map();
-  function update(img) {
+  const playing = new Map();
+  const played = new WeakSet();
+  const still = img => '/a/cast/' + img.dataset.gesture + '-still.webp?v=4';
+  function stop(img) {
+    img.onload = img.onerror = null;
+    clearTimeout(playing.get(img));
+    playing.delete(img);
+    const poster = still(img);
+    if (!img.src.endsWith(poster)) img.src = poster;
+  }
+  function update(img, replay = false) {
     const active = visible.has(img) && !document.hidden && !motion.matches &&
       !document.documentElement.classList.contains('still') && !navigator.connection?.saveData &&
+      !/2g/.test(navigator.connection?.effectiveType) &&
       (!img.matches('.snico') || img.matches('.on'));
-    const base = '/a/cast/' + img.dataset.gesture;
     if (!active) {
-      img.onload = img.onerror = null;
-      clearTimeout(timers.get(img));
-      timers.delete(img);
-      if (!img.src.endsWith('-still.webp?v=3')) img.src = base + '-still.webp?v=3';
-    } else if (!timers.has(img)) {
-      const card = img.closest('.card');
-      const columns = card ? getComputedStyle(card.parentElement).gridTemplateColumns.split(' ').length : 1;
-      const delay = columns > 1 ? [...card.parentElement.children].indexOf(card) % columns * 260 : 0;
-      timers.set(img, setTimeout(() => {
-        img.onerror = () => {
-          img.onload = img.onerror = null;
-          img.src = base + '-still.webp?v=3';
-        };
-        img.onload = () => {
-          img.onload = img.onerror = null;
-          timers.set(img, setTimeout(() => { img.src = base + '-still.webp?v=3'; }, ({accent:2900,travel:3650})[img.dataset.gesture] || 2150));
-        };
-        img.src = base + '.webp?v=3';
-      }, delay));
+      played.delete(img);
+      stop(img);
+      return;
     }
+    if (playing.has(img) || (played.has(img) && !replay)) return;
+    const card = img.closest('.card');
+    const columns = card ? getComputedStyle(card.parentElement).gridTemplateColumns.split(' ').length : 1;
+    const delay = !replay && columns > 1 ? [...card.parentElement.children].indexOf(card) % columns * 260 : 0;
+    const name = img.dataset.gesture;
+    function play(format) {
+      const hd = format === 'avif';
+      const duration = ({accent:2800, travel:3500})[name] || 2600;
+      img.onerror = () => hd ? play('webp') : stop(img);
+      img.onload = () => {
+        img.onload = img.onerror = null;
+        played.add(img);
+        playing.set(img, setTimeout(() => stop(img), duration));
+      };
+      img.src = '/a/cast/' + name + '.' + format + '?v=4';
+    }
+    playing.set(img, setTimeout(() => play('avif'), delay));
   }
   if (!window.IntersectionObserver) return;
   const observer = new IntersectionObserver(entries => {
@@ -115,9 +125,16 @@ window.createNico = (box, quiet) => {
   const changes = new MutationObserver(entries => entries.forEach(e => update(e.target)));
   document.querySelectorAll('img[data-gesture]').forEach(img => {
     observer.observe(img);
+    const art = img.closest('.art');
+    if (art) {
+      art.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse') update(img, true);
+      });
+      art.addEventListener('click', () => update(img, true));
+    }
     if (img.matches('.snico')) changes.observe(img, {attributes:true, attributeFilter:['class']});
   });
-  const refresh = () => visible.forEach(update);
+  const refresh = () => visible.forEach(img => update(img));
   document.addEventListener('visibilitychange', refresh);
   document.documentElement.addEventListener('motionchange', refresh);
   motion.addEventListener?.('change', refresh);

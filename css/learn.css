@@ -160,15 +160,15 @@ footer .tag{opacity:.8;font-weight:700;margin-top:12px}
 
 /* Article and lesson mascots. Keep the transparent poster for reduced motion. */
 @media (prefers-reduced-motion:no-preference){
-  img[src$="/a/n/boas-vindas.webp"]{content:url("/a/cast/welcome.webp?v=3")}
-  img[src$="/a/n/lendo.webp"]{content:url("/a/cast/study.webp?v=3")}
-  img[src$="/a/n/aceno-vila.webp"]{content:url("/a/cast/move.webp?v=3")}
-  img[src$="/a/n/retrato-piscando.webp"]{content:url("/a/cast/help.webp?v=3")}
-  img[src$="/a/n/explorador.webp"]{content:url("/a/cast/travel.webp?v=3")}
-  img[src$="/a/n/bracos-abertos.webp"]{content:url("/a/cast/family.webp?v=3")}
-  img[src$="/a/n/professor-varinha.webp"]{content:url("/a/cast/accent.webp?v=3")}
-  img[src$="/a/n/conquista.webp"]{content:url("/a/cast/cheer.webp?v=3")}
-  img[src$="/a/n/joinha-com-brilhos.webp"]{content:url("/a/cast/features.webp?v=3")}
+  img[src$="/a/n/boas-vindas.webp"]{content:url("/a/cast/welcome.webp?v=3");content:image-set(url("/a/cast/welcome.avif?v=4") type("image/avif"),url("/a/cast/welcome.webp?v=3") type("image/webp"))}
+  img[src$="/a/n/lendo.webp"]{content:url("/a/cast/study.webp?v=3");content:image-set(url("/a/cast/study.avif?v=4") type("image/avif"),url("/a/cast/study.webp?v=3") type("image/webp"))}
+  img[src$="/a/n/aceno-vila.webp"]{content:url("/a/cast/move.webp?v=3");content:image-set(url("/a/cast/move.avif?v=4") type("image/avif"),url("/a/cast/move.webp?v=3") type("image/webp"))}
+  img[src$="/a/n/retrato-piscando.webp"]{content:url("/a/cast/help.webp?v=3");content:image-set(url("/a/cast/help.avif?v=4") type("image/avif"),url("/a/cast/help.webp?v=3") type("image/webp"))}
+  img[src$="/a/n/explorador.webp"]{content:url("/a/cast/travel.webp?v=3");content:image-set(url("/a/cast/travel.avif?v=4") type("image/avif"),url("/a/cast/travel.webp?v=3") type("image/webp"))}
+  img[src$="/a/n/bracos-abertos.webp"]{content:url("/a/cast/family.webp?v=3");content:image-set(url("/a/cast/family.avif?v=4") type("image/avif"),url("/a/cast/family.webp?v=3") type("image/webp"))}
+  img[src$="/a/n/professor-varinha.webp"]{content:url("/a/cast/accent.webp?v=3");content:image-set(url("/a/cast/accent.avif?v=4") type("image/avif"),url("/a/cast/accent.webp?v=3") type("image/webp"))}
+  img[src$="/a/n/conquista.webp"]{content:url("/a/cast/cheer.webp?v=3");content:image-set(url("/a/cast/cheer.avif?v=4") type("image/avif"),url("/a/cast/cheer.webp?v=3") type("image/webp"))}
+  img[src$="/a/n/joinha-com-brilhos.webp"]{content:url("/a/cast/features.webp?v=3");content:image-set(url("/a/cast/features.avif?v=4") type("image/avif"),url("/a/cast/features.webp?v=3") type("image/webp"))}
 }
 
 /* App strip: discreet "download on the App Store" band at the top of each article */
