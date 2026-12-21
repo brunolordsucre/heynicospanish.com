@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="200" viewBox="0 0 420 200">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#9ddacb"/><stop offset=".83" stop-color="#fff3d9"/></linearGradient>
+<radialGradient id="shadow"><stop stop-color="#783f28" stop-opacity=".32"/><stop offset="1" stop-color="#783f28" stop-opacity="0"/></radialGradient></defs>
+<rect width="420" height="200" fill="url(#sky)"/><g stroke="#fffdf1" stroke-linecap="round" stroke-width="7" fill="none" opacity=".85"><path d="M49 94v12m13-23v35m13-58v77m13-58v38m13-27v16m13-27v38m13-25v10M297 106v15m13-26v36m13-53v69m13-50v32m13-20v9m13-19v28m13-17v6"/></g>
+<path fill="#cde0b8" d="M0 164Q210 142 420 164V200H0"/>
+<ellipse cx="210" cy="181" rx="72" ry="8" fill="url(#shadow)"/></svg>

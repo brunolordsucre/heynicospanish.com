@@ -160,19 +160,20 @@ footer .tag{opacity:.8;font-weight:700;margin-top:12px}
 
 /* Article and lesson mascots. Keep the transparent poster for reduced motion. */
 @media (prefers-reduced-motion:no-preference){
-  img[src$="/a/n/lendo.webp"]{content:url("/a/cast/study.webp")}
-  img[src$="/a/n/aceno-vila.webp"]{content:url("/a/cast/move.webp")}
-  img[src$="/a/n/retrato-piscando.webp"]{content:url("/a/cast/help.webp")}
-  img[src$="/a/n/explorador.webp"]{content:url("/a/cast/travel.webp")}
-  img[src$="/a/n/bracos-abertos.webp"]{content:url("/a/cast/family.webp")}
-  img[src$="/a/n/professor-varinha.webp"]{content:url("/a/cast/accent.webp")}
-  img[src$="/a/n/conquista.webp"]{content:url("/a/cast/cheer.webp")}
-  img[src$="/a/n/joinha-com-brilhos.webp"]{content:url("/a/cast/features.webp")}
+  img[src$="/a/n/boas-vindas.webp"]{content:url("/a/cast/welcome.webp?v=3")}
+  img[src$="/a/n/lendo.webp"]{content:url("/a/cast/study.webp?v=3")}
+  img[src$="/a/n/aceno-vila.webp"]{content:url("/a/cast/move.webp?v=3")}
+  img[src$="/a/n/retrato-piscando.webp"]{content:url("/a/cast/help.webp?v=3")}
+  img[src$="/a/n/explorador.webp"]{content:url("/a/cast/travel.webp?v=3")}
+  img[src$="/a/n/bracos-abertos.webp"]{content:url("/a/cast/family.webp?v=3")}
+  img[src$="/a/n/professor-varinha.webp"]{content:url("/a/cast/accent.webp?v=3")}
+  img[src$="/a/n/conquista.webp"]{content:url("/a/cast/cheer.webp?v=3")}
+  img[src$="/a/n/joinha-com-brilhos.webp"]{content:url("/a/cast/features.webp?v=3")}
 }
 
 /* App strip: discreet "download on the App Store" band at the top of each article */
 .app-strip{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 14px;margin:0 0 26px;padding:10px 16px 10px 12px;border:1px solid var(--line);border-radius:20px;background:var(--cream)}
-.as-nico{width:43px;height:56px;filter:drop-shadow(0 6px 8px rgba(70,32,15,.16))}
+.as-nico{width:43px;height:56px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(70,32,15,.16))}
 .as-text{display:flex;flex-direction:column;gap:2px;margin:0;min-width:0}
 .as-text strong{font-size:16px;line-height:1.25;font-weight:900;color:var(--brown)}
 .as-text span{font-size:13.5px;line-height:1.35;font-weight:700;color:var(--muted)}

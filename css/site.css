@@ -458,16 +458,19 @@ footer .tag{opacity:.8;font-weight:700;margin-top:12px}
   .sstep{opacity:1}
 }
 
-/* Scene cues stay in place even when motion is disabled. */
-.art:has([data-gesture=travel]){--scene:#c0e7ef;--cue:"✈️"}
-.art:has([data-gesture=move]){--scene:#f6cdab;--cue:"🏡"}
-.art:has([data-gesture=family]){--scene:#f7c5c9;--cue:"❤️"}
-.art:has([data-gesture=study]){--scene:#d8cff6;--cue:"📚"}
-.art:has([data-gesture=busy]){--scene:#ffe298;--cue:"⏰"}
-.art:has([data-gesture=listen]){--scene:#bbe7cf;--cue:"🎧"}
-.card .art{background:radial-gradient(ellipse at 50% 70%,#fff9e8,var(--scene,#ffe2bb))}
-.card .art::after{content:var(--cue) / "";position:absolute;left:calc(50% + 58px);top:20%;font-size:32px;transform:rotate(10deg);filter:drop-shadow(0 5px 4px #74351022)}
-.art:has([data-gesture=family]) img,.art:has([data-gesture=busy]) img{scale:-1 1}
 .m-media{position:relative}
 .mobile-gesture{position:absolute;z-index:3;bottom:1%;right:max(0px,50% - 204px);width:clamp(82px,26vw,122px);filter:drop-shadow(0 9px 8px #46200f22);pointer-events:none}
 .acc-nico{scale:-1 1}
+/* The travel map pin lines up with Nico's pointing hand. */
+.card .art{background-size:max(420px,100%) 100%;background-position:center;background-repeat:no-repeat}
+.card .art img{height:192px;max-height:192px;filter:drop-shadow(0 5px 6px #84351120)}
+.card .art img[data-gesture=travel]{height:184px;aspect-ratio:1;translate:-13px 0}
+.card .art:has([data-gesture=travel]){background-image:url("/a/cast/trail.svg")}
+.card .art:has([data-gesture=move]){background-image:url("/a/cast/move.svg")}
+.card .art:has([data-gesture=family]){background-image:url("/a/cast/family.svg")}
+.card .art:has([data-gesture=study]){background-image:url("/a/cast/study.svg")}
+.card .art:has([data-gesture=busy]){background-image:url("/a/cast/busy.svg")}
+.card .art:has([data-gesture=listen]){background-image:url("/a/cast/listen.svg")}
+
+.card .art img:is([data-gesture=move],[data-gesture=busy],[data-gesture=listen]){translate:0 9px}
+.card .art img[data-gesture=family]{translate:0 4px}

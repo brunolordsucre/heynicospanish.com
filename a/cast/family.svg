@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="200" viewBox="0 0 420 200">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f6b7b1"/><stop offset=".83" stop-color="#fff3d9"/></linearGradient>
+<radialGradient id="shadow"><stop stop-color="#783f28" stop-opacity=".32"/><stop offset="1" stop-color="#783f28" stop-opacity="0"/></radialGradient></defs>
+<rect width="420" height="200" fill="url(#sky)"/><defs><path id="heart" d="M0 5C-20-22-43 7 0 33C43 7 20-22 0 5Z"/></defs>
+<g fill="#fff5df" opacity=".8"><use href="#heart" transform="translate(99 52) rotate(-20) scale(.73)"/><use href="#heart" transform="translate(315 65) rotate(12) scale(.48)"/></g>
+<g fill="#eb786b"><use href="#heart" transform="translate(297 36) rotate(9) scale(.64)"/><use href="#heart" transform="translate(78 97) rotate(-15) scale(.4)"/></g>
+<path fill="#eda28b" d="M0 140Q70 108 147 156T420 122V175H0"/>
+<path fill="#ffdbbb" d="M0 164Q210 142 420 164V200H0"/>
+<ellipse cx="210" cy="181" rx="72" ry="8" fill="url(#shadow)"/></svg>

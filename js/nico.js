@@ -84,19 +84,24 @@ window.createNico = (box, quiet) => {
       (!img.matches('.snico') || img.matches('.on'));
     const base = '/a/cast/' + img.dataset.gesture;
     if (!active) {
-      img.onload = null;
+      img.onload = img.onerror = null;
       clearTimeout(timers.get(img));
       timers.delete(img);
-      img.src = base + '-still.webp';
+      if (!img.src.endsWith('-still.webp?v=3')) img.src = base + '-still.webp?v=3';
     } else if (!timers.has(img)) {
       const card = img.closest('.card');
-      const delay = card ? [...document.querySelectorAll('.card .art img')].indexOf(img) % 3 * 320 : 0;
+      const columns = card ? getComputedStyle(card.parentElement).gridTemplateColumns.split(' ').length : 1;
+      const delay = columns > 1 ? [...card.parentElement.children].indexOf(card) % columns * 260 : 0;
       timers.set(img, setTimeout(() => {
-        img.onload = () => {
-          img.onload = null;
-          timers.set(img, setTimeout(() => { img.src = base + '-still.webp'; }, img.dataset.gesture === 'accent' ? 2900 : 2150));
+        img.onerror = () => {
+          img.onload = img.onerror = null;
+          img.src = base + '-still.webp?v=3';
         };
-        img.src = base + '.webp';
+        img.onload = () => {
+          img.onload = img.onerror = null;
+          timers.set(img, setTimeout(() => { img.src = base + '-still.webp?v=3'; }, ({accent:2900,travel:3650})[img.dataset.gesture] || 2150));
+        };
+        img.src = base + '.webp?v=3';
       }, delay));
     }
   }
