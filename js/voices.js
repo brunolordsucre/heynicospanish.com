@@ -15,7 +15,7 @@
     last.audio.pause();
     last.clear();
   };
-  function play(url,control,fail){
+  function play(url,control,fail,rate=1){
     const again=active?.button===control;
     stop();
     if(again)return;
@@ -24,7 +24,7 @@
     const accessibleName=control.getAttribute('aria-label');
     if(control.dataset.stop)control.setAttribute('aria-label',control.dataset.stop);
     function clear(){
-      if(accessibleName)control.setAttribute('aria-label',accessibleName);
+      if(accessibleName)control.setAttribute('aria-label',accessibleName);else control.removeAttribute('aria-label');
       control.classList.remove('is-playing');
       audio.onended=audio.onerror=null;
     }
@@ -38,7 +38,7 @@
     audio.onended=()=>end(false);
     audio.onerror=()=>end(true);
     control.classList.add('is-playing');
-    audio.src=url;
+    audio.src=url;audio.playbackRate=rate;
     audio.play().catch(()=>end(true));
   }
   window.addEventListener('pagehide',stop);
@@ -108,6 +108,7 @@
   function select(code){
     if(!regions.includes(code))return;
     selected=code;
+    document.dispatchEvent(new Event('hn-region'));
     try{localStorage.setItem(pref,code)}catch{}
     document.querySelectorAll('.hn-audio').forEach(other=>other.hnPlayer?.sync(code));
   }

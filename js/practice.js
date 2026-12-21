@@ -172,6 +172,7 @@
     }else{
       const winners=scores.map((s,i)=>s===Math.max(...scores)?i:-1).filter(i=>i>=0);
       const countries=['Mexico','Spain','Colombia'];
+      window.hnStoreLink?.(out.querySelector('a.hn-primary'),winners.length===1?countries[winners[0]]:'');
       title=(winners.length===1?'Start with ':'Explore ')+winners.map(i=>countries[i]).join(' + ');
       body=winners.map(i=>['Mexico · Try “¿Qué onda?” to greet a friend.','Spain · Try “¿Os apetece salir?” with a group of friends.','Colombia · Try “¿Qué más, parce?” with a close friend.'][i]).join(' ');
       url='/learn/'+['me-late-meaning','mola-meaning','parche-meaning'][winners[0]]+'/';label='Try a local expression';

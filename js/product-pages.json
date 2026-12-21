@@ -1,0 +1,26 @@
+{
+  "Mexico": {
+    "id": "48649497-465f-485c-bafd-3db4d89697b2",
+    "approved": false
+  },
+  "Spain": {
+    "id": "be506f41-00d7-4e27-8030-afd57a5ebb5b",
+    "approved": false
+  },
+  "Colombia": {
+    "id": "c926ba1f-087d-4788-9569-095f00eb0dd6",
+    "approved": false
+  },
+  "Travel": {
+    "id": "8400043d-c839-426e-b928-b1372c9141a7",
+    "approved": false
+  },
+  "Listening": {
+    "id": "5c193ee6-abb7-4428-9627-59c86508e84e",
+    "approved": false
+  },
+  "Slang": {
+    "id": "fe68ee81-d83f-457b-9d71-6ab750efebda",
+    "approved": false
+  }
+}

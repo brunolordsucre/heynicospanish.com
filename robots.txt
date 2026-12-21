@@ -10,3 +10,4 @@ Sitemap: https://heynicospanish.com/sitemap-ru.xml
 Sitemap: https://heynicospanish.com/sitemap-ja.xml
 Sitemap: https://heynicospanish.com/sitemap-zh-hans.xml
 Sitemap: https://heynicospanish.com/sitemap-ar.xml
+Sitemap: https://heynicospanish.com/sitemap-play.xml
