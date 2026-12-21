@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow">
+<title>Website analytics · HeyNico</title><link rel="stylesheet" href="/css/practice.css?v=6">
+<style>body{margin:0;background:#fffaf3;font:18px/1.55 system-ui;color:#40251a}main{margin:auto;max-width:620px;padding:48px 22px}a{color:#a32228}button{cursor:pointer;color:white;background:#ae2230;font:inherit;padding:12px 22px;border:0;border-radius:14px}</style></head>
+<body><main><a href="/">← HeyNico</a><h1>Website analytics</h1>
+<p>We use daily totals to improve our Spanish lessons. We count page views, practice starts and completions, uses of the share button and clicks to the App Store. We group counts by page, language, type of device, source category and button location. Your answers and scores stay on the page.</p>
+<p>Our Cloudflare service receives requests and stores totals. The counts database has no IP addresses, account IDs, exact times, full referring URLs or visitor profiles. Our hosting providers process network information to deliver the service.</p>
+<p>To estimate repeat actions, your browser remembers the last UTC date of each action in local storage. A traffic source category stays in the tab’s session storage. No cookies or unique visitor IDs are used for these counts. Clearing storage resets these settings.</p>
+<p>We respect Global Privacy Control and Do Not Track. You can turn off counting in this browser at any time. This setting does not affect the app or Apple's own measurements.</p>
+<button hidden id="toggle"></button><p id="notice" role="status"></p>
+<p>Listening exercises use your device’s speech synthesis, which may use a network service depending on your settings. Select “Show text” to read without playing audio.</p>
+<p><a href="/privacy/">App privacy</a> · <a href="/support/">Support</a></p></main>
+<script>
+const b=document.getElementById('toggle'),n=document.getElementById('notice');
+function render(){
+  const off=localStorage.getItem('hn-off')==='1';
+  b.textContent=off?'Allow website counts':'Turn off website counts';
+  b.hidden=false;n.textContent=off?'Counting is off in this browser.':'Counting is allowed in this browser.';
+}
+try{
+  if(navigator.globalPrivacyControl||navigator.doNotTrack==='1')n.textContent='Your browser has disabled counting.';
+  else render();
+  b.onclick=()=>{
+    if(localStorage.getItem('hn-off')==='1')localStorage.removeItem('hn-off');
+    else{
+      localStorage.setItem('hn-off','1');
+      Object.keys(localStorage).filter(k=>k.startsWith('hn-day-')).forEach(k=>localStorage.removeItem(k));
+      sessionStorage.removeItem('hn-source');
+    }
+    render();
+  };
+}catch{n.textContent='Browser storage unavailable. Enable Do Not Track or Global Privacy Control to opt out.'}
+</script></body></html>
