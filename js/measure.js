@@ -13,15 +13,27 @@
   const device=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?
     'ios':/Android/i.test(navigator.userAgent)?'android':/Mobile/i.test(navigator.userAgent)?'other':'desktop';
   const known=['google','bing','instagram','tiktok','youtube','facebook','share','reddit'];
-  const utm=new URLSearchParams(location.search).get('utm_source');
+  const query=new URLSearchParams(location.search);
+  const utm=query.get('utm_source');
+  const paid=['gclid','gbraid','wbraid','msclkid','ttclid'].some(k=>query.has(k)) ||
+    /^(cpc|ppc|cpm|ads?|display|paid.*)$/i.test(query.get('utm_medium')||'');
   const ref=document.referrer?new URL(document.referrer).hostname:'';
   const day=()=>new Date().toISOString().slice(0,10);
-  let source=known.includes(utm)?utm:!ref?'direct':ref===location.hostname?'internal':
+  let source=paid?'other':known.includes(utm)?utm:!ref?'direct':ref===location.hostname?'internal':
     known.find(s=>ref.split('.').includes(s))||'other';
   try {
     if(source==='internal')source=sessionStorage.getItem('hn-source')||source;
     sessionStorage.setItem('hn-source',source);
   }catch{}
+  // Preserve one aggregate campaign per social channel throughout the tab.
+  const social={instagram:'Instagram',youtube:'YouTube',tiktok:'TikTok',facebook:'Facebook'};
+  if(Object.hasOwn(social,source)){
+    for(const a of document.querySelectorAll('a[href^="https://apps.apple.com/"][href*="6836508787"]')){
+      const dest=new URL(a.href);
+      dest.searchParams.set('ct',social[source]);
+      a.href=dest.href;
+    }
+  }
   const emit=(event,slot='page')=>{
     let first=0;
     // A single date per event, scoped to this browser. No persistent ID.
