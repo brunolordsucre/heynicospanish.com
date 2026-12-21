@@ -184,97 +184,6 @@
     t.innerHTML = one + one;
   });
 
-  /* Speech preview (device voice) */
-  const synth = window.speechSynthesis;
-  let voices = [], curU = null, talking = null;
-  const loadVoices = () => { try { voices = synth.getVoices() || []; } catch (e) { voices = []; } };
-  if (synth) { loadVoices(); if ('onvoiceschanged' in synth) synth.onvoiceschanged = loadVoices; }
-  const VL = v => (v.lang || '').toLowerCase().replace('_', '-');
-  function pickVoice(lang) {
-    const l = lang.toLowerCase();
-    return voices.find(v => VL(v) === l)
-      || (l !== 'es-es' && voices.find(v => /^es-(mx|us|419|co|ar|cl|pe)/.test(VL(v))))
-      || voices.find(v => VL(v).startsWith('es'));
-  }
-  function speak(text, lang, btn) {
-    if (!synth || !window.SpeechSynthesisUtterance) {
-      btn && btn.animate([{ translate: '0' }, { translate: '-4px' }, { translate: '4px' }, { translate: '0' }], { duration: 300 });
-      return;
-    }
-    const start = () => {
-      if (talking) talking.classList.remove('talking');
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = lang; u.rate = 0.88;
-      const v = pickVoice(lang); if (v) u.voice = v;
-      curU = u; talking = btn; btn && btn.classList.add('talking');
-      u.onend = u.onerror = () => { btn && btn.classList.remove('talking'); if (talking === btn) talking = null; if (curU === u) curU = null; };
-      synth.speak(u);
-    };
-    if (synth.speaking || synth.pending) { synth.cancel(); setTimeout(start, 60); } else start();
-  }
-  d.addEventListener('click', e => {
-    const b = e.target.closest('.say');
-    if (!b || !b.dataset.say) return;
-    speak(b.dataset.say, ACC[acc].lang, b);
-  });
-
-  /* Accent switcher (ARIA tabs with roving focus) */
-  const ACC = { mx: { name: 'Mexico', flag: '🇲🇽', lang: 'es-MX' }, es: { name: 'Spain', flag: '🇪🇸', lang: 'es-ES' }, co: { name: 'Colombia', flag: '🇨🇴', lang: 'es-CO' } };
-  const KEYS = ['mx', 'es', 'co'];
-  const WORDS = [
-    { en: "What's up?", tb: '¿Cómo está usted?', mx: '¿Qué onda?', es: '¿Qué tal?', co: '¿Qué más?' },
-    { en: 'How cool!', tb: '¡Qué bueno!', mx: '¡Qué padre!', es: '¡Qué guay!', co: '¡Qué chévere!' },
-    { en: 'Money', tb: 'el dinero', mx: 'la lana', es: 'la pasta', co: 'la plata' },
-    { en: 'Work', tb: 'el trabajo', mx: 'la chamba', es: 'el curro', co: 'el camello' },
-    { en: 'Buddy', tb: 'amigo', mx: 'güey', es: 'tío', co: 'parce' },
-    { en: 'Kid', tb: 'el niño', mx: 'el chamaco', es: 'el crío', co: 'el pelado' }
-  ];
-  let acc = 'mx', accUser = false, accVisible = false;
-  const accSec = $('#accents'), sw = $('.acc-switch'), thumb = $('.thumb', sw), cardsBox = $('#accCards');
-  cardsBox.innerHTML = WORDS.map((w, i) =>
-    `<article class="acard" style="--i:${i}"><span class="en">${w.en}</span><s><span class="sr">Textbook: </span>${w.tb}</s><b class="word" lang="es">${w.mx}</b><button class="say" type="button" data-say="${w.mx}" aria-label="Hear ${w.mx}">${PLAY}</button></article>`
-  ).join('');
-  function moveThumb() {
-    const b = $(`button[data-acc="${acc}"]`, sw);
-    thumb.style.width = b.offsetWidth + 'px';
-    thumb.style.transform = `translateX(${b.offsetLeft}px)`;
-  }
-  function setAcc(a, byUser) {
-    if (byUser) { accUser = true; cardsBox.setAttribute('aria-live', 'polite'); }
-    if (a === acc) return;
-    acc = a; accSec.dataset.acc = a;
-    $$('button[data-acc]', sw).forEach(b => {
-      const on = b.dataset.acc === a;
-      b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
-    });
-    cardsBox.setAttribute('aria-labelledby', 'acc-' + a);
-    moveThumb();
-    $$('.acard', cardsBox).forEach((c, i) => {
-      const w = $('.word', c), btn = $('.say', c), txt = WORDS[i][a];
-      w.classList.remove('flip'); void w.offsetWidth;
-      w.textContent = txt; if (!quiet()) w.classList.add('flip');
-      btn.dataset.say = txt; btn.setAttribute('aria-label', 'Hear ' + txt);
-    });
-    $('#accName').textContent = ACC[a].name;
-    renderBook(curTab, true);
-  }
-  sw.addEventListener('click', e => { const b = e.target.closest('button[data-acc]'); if (b) setAcc(b.dataset.acc, true); });
-  sw.addEventListener('keydown', e => {
-    const i = KEYS.indexOf(acc);
-    const map = { ArrowRight: i + 1, ArrowLeft: i + 2, Home: 0, End: 2 };
-    if (!(e.key in map)) return;
-    e.preventDefault();
-    const n = KEYS[map[e.key] % 3];
-    setAcc(n, true); $(`button[data-acc="${n}"]`, sw).focus();
-  });
-  ['focusin', 'pointerdown'].forEach(t => accSec.addEventListener(t, () => { accUser = true; }));
-  if (FINE) cardsBox.addEventListener('pointerenter', () => { accUser = true; });
-  onView([accSec], (el, vis) => { accVisible = vis; }, { threshold: 0.3 });
-  setInterval(() => {
-    if (quiet() || accUser || !accVisible || d.hidden) return;
-    setAcc(KEYS[(KEYS.indexOf(acc) + 1) % 3]);
-  }, 3400);
-
   /* Count-up stats */
   const counters = $$('[data-count]');
   onView([$('.stat-grid')], (el, vis, e, io) => {
@@ -396,52 +305,6 @@
     if (!vis) return; io && io.unobserve(el);
     Object.keys(ALT).forEach(n => { const im = new Image(); im.src = `a/s/${n}.webp`; });
   }, { rootMargin: '900px 0px' });
-
-  /* Phrasebook (ARIA tabs) */
-  const BOOK = {
-    'At the café': [['Un café, por favor.', 'A coffee, please.'], ['¿Para llevar o para aquí?', 'To go or for here?'], ['¿Me trae la cuenta, por favor?', 'Could you bring me the check, please?']],
-    'Getting around': [['¿Dónde está el metro?', 'Where is the subway?'], ['¿Cómo llego al centro?', 'How do I get downtown?'], ['¿Está lejos de aquí?', 'Is it far from here?']],
-    'At the hotel': [[{ mx: 'Tengo una reservación.', es: 'Tengo una reserva.', co: 'Tengo una reserva.' }, 'I have a reservation.'], ['¿Incluye el desayuno?', 'Is breakfast included?'], ['¿A qué hora es la salida?', 'What time is checkout?']],
-    'Shopping': [['¿Cuánto cuesta?', 'How much is it?'], ['¿Aceptan tarjeta?', 'Do you take cards?'], ['Solo estoy viendo, gracias.', "I'm just looking, thanks."]],
-    'Meeting people': [['Mucho gusto.', 'Nice to meet you.'], ['¿De dónde eres?', 'Where are you from?'], ['¿A qué te dedicas?', 'What do you do?']],
-    'Slang': [[{ mx: '¿Qué onda?', es: '¿Qué pasa?', co: '¿Quiubo?' }, "What's up?"], [{ mx: '¡Qué padre!', es: '¡Qué guay!', co: '¡Qué chévere!' }, 'How cool!'], [{ mx: 'Está chido.', es: 'Mola mucho.', co: 'Está bacano.' }, "It's cool."]]
-  };
-  const NAMES = Object.keys(BOOK);
-  const tabs = $('#tabs'), book = $('#book'), ind = $('.tab-ind', tabs);
-  let curTab = NAMES[0];
-  NAMES.forEach((k, i) => {
-    const b = d.createElement('button');
-    b.className = 'tab'; b.type = 'button'; b.id = 'ptab-' + i; b.textContent = k;
-    b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'book');
-    b.addEventListener('click', () => renderBook(k));
-    tabs.appendChild(b);
-  });
-  tabs.addEventListener('keydown', e => {
-    const i = NAMES.indexOf(curTab), n = NAMES.length;
-    const map = { ArrowRight: i + 1, ArrowLeft: i - 1 + n, Home: 0, End: n - 1 };
-    if (!(e.key in map)) return;
-    e.preventDefault();
-    const k = NAMES[map[e.key] % n];
-    renderBook(k); $('#ptab-' + NAMES.indexOf(k)).focus();
-  });
-  function moveInd() {
-    const b = $('#ptab-' + NAMES.indexOf(curTab));
-    if (!b) return;
-    ind.style.width = b.offsetWidth + 'px'; ind.style.height = b.offsetHeight + 'px';
-    ind.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop}px)`;
-  }
-  function renderBook(name, soft) {
-    curTab = name;
-    $$('.tab', tabs).forEach(b => { const on = b.textContent === name; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
-    book.setAttribute('aria-labelledby', 'ptab-' + NAMES.indexOf(name));
-    moveInd();
-    book.innerHTML = BOOK[name].map(([es, en], i) => {
-      const varies = typeof es === 'object', txt = varies ? es[acc] : es;
-      return `<div class="row" style="--i:${soft ? 0 : i}"><button class="say" type="button" data-say="${txt}" aria-label="Hear ${txt}">${PLAY}</button><div><b lang="es">${txt}</b><span>${en}</span></div>${varies ? `<em class="acc">${FL(ACC[acc].flag)} ${ACC[acc].name}</em>` : ''}</div>`;
-    }).join('')
-      + `<a class="more" href="#get">Start learning with Nico in the app <span aria-hidden="true">→</span></a>`;
-  }
-  renderBook(curTab);
 
   /* Papel picado garland */
   const picado = $('#picado');
@@ -575,7 +438,7 @@
   function relayout() {
     const wChanged = innerWidth !== lastW; lastW = innerWidth;
     measure(); sizeFx();
-    if (wChanged) { moveThumb(); moveInd(); buildPicado(); }
+    if (wChanged) { buildPicado(); }
     storyUpdate();
   }
   addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(relayout, 150); });
@@ -583,9 +446,9 @@
     let pend = false;
     new ResizeObserver(() => { if (pend) return; pend = true; raf(() => { pend = false; measure(); storyUpdate(); }); }).observe(d.body);
   }
-  fontsReady.then(() => { moveThumb(); moveInd(); measure(); storyUpdate(); });
+  fontsReady.then(() => { measure(); storyUpdate(); });
   addEventListener('load', () => { measure(); storyUpdate(); });
-  moveThumb(); moveInd(); measure();
+  measure();
   if (DESK.matches) setStory(0);
   DESK.addEventListener && DESK.addEventListener('change', () => { storyIdx = -1; measure(); storyUpdate(); });
   onScroll();

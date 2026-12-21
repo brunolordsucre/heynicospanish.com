@@ -1,0 +1,32 @@
+#accCards .acard{min-width:0;min-height:135px}
+#accCards .en{padding:0;padding-inline-end:40px;letter-spacing:.045em;overflow-wrap:anywhere}
+#accCards .word{font-size:clamp(20px,2.05vw,28px);overflow-wrap:anywhere;text-align:start}
+#accCards .say{inset-inline-end:10px;inset-inline-start:auto;width:44px;height:44px;top:9px}
+.accents .say.is-playing,.phrases .say.is-playing{background:#146555;color:#fff}
+.say .hn-play-icon{border-block:7px solid transparent;border-left:11px solid currentColor;margin-left:3px}
+.say.is-playing .hn-play-icon{border:0;width:12px;height:12px;margin:0;background:currentColor;border-radius:2px}
+.hn-book-regions{width:fit-content;display:flex;align-items:stretch;padding:5px;gap:4px;background:#f6e8d4;border:1px solid #e8d4b6;border-radius:22px;margin-bottom:22px;max-width:100%}
+.hn-book-region{display:flex;justify-content:center;align-items:center;gap:8px;padding:10px 16px;min-height:44px;color:#633e2c;background:transparent;font:850 16px/1.22 Nunito,system-ui,sans-serif;border-radius:17px;border:0;cursor:pointer;overflow-wrap:anywhere}
+.hn-book-region .fl{font-size:21px;line-height:1}
+.hn-book-region[aria-pressed=true]{color:#fff;background:#146555;box-shadow:0 2px 0 #0b463c}
+.hn-play-notice:not(:empty){color:#a22532;background:#fff6ed;border-radius:12px;padding:12px;font-weight:700;margin-top:10px}
+#phrases .row>div{min-width:0;overflow-wrap:anywhere}
+#phrases .row b{text-align:match-parent}
+#phrases .row span{display:block;margin-top:3px}
+#phrases .more{gap:12px}
+#phrases button:focus-visible,#accents button:focus-visible{outline:3px solid #235fbd;outline-offset:3px}
+@media(max-width:620px){
+ .hn-book-regions{width:100%;gap:2px}
+ .hn-book-region{flex:1 1 0;min-width:0;flex-direction:column;font-size:14px;gap:6px;padding:9px 3px}
+ .accents .acc-switch button{min-width:0;overflow-wrap:anywhere}
+ #accCards .acard{min-height:128px;padding:14px 11px}
+ #accCards .en{font-size:12px;line-height:1.25;letter-spacing:0}
+ #accCards .word{font-size:clamp(18px,5.4vw,23px)}
+ #accCards .say{top:8px;inset-inline-end:6px}
+}
+@media(max-width:385px){
+ .accents .acc-switch button{flex-direction:column;gap:5px;padding:8px 2px;font-size:14px}
+ #accCards .en{padding-inline-end:0;max-width:100%;margin-top:44px}
+ #accCards .acard{min-height:138px}
+}
+.hn-play-notice:empty{display:none}
