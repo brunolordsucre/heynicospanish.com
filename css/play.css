@@ -78,7 +78,7 @@
 .pg-foot{font-size:14px;border-top:1px solid #efdfd0}
 .pg-pt{justify-content:space-evenly;margin:45px 0;gap:6vw}
 .pg-pt div{max-width:520px}
-.pg-pt video{width:min(270px,38%);border-radius:30px;box-shadow:0 16px 46px #59272130}
+
 .pg-run small{display:block;margin:14px 0 0;line-height:1.4;color:#72584e}
 .pg-inline{display:block;text-align:center;padding:16px}
 .pg-body :focus-visible,.pg-stage :focus-visible{outline:3px solid #1877c5;outline-offset:3px}
@@ -88,7 +88,7 @@
 .pg-top{gap:9px;padding:9px 0;font-size:13px}.pg-top>a:nth-child(2):not(.pg-store){display:none}.pg-top .pg-brand{font-size:20px}.pg-store{padding:9px 12px}
 .pg-hero{display:block;padding:24px;border-radius:26px}.pg-hero picture{position:absolute;width:34%;inset-inline-end:2%;top:15px}.pg-hero h1{max-width:68%;font-size:clamp(31px,8.6vw,48px);margin-bottom:28px}.pg-hero p{font-size:16px}.pg-hero .pg-go{width:100%}
 .pg-hero>div{max-width:100%}.pg-grid{gap:12px}.pg-grid .pg-card{flex-direction:column;position:relative;padding:10px 8px 16px;text-align:center;font-size:16px}.pg-card img{height:84px;max-width:75%}.pg-card b{position:absolute;top:10px;inset-inline-end:12px}
-.pg-stage{margin:14px auto;border-radius:22px}.pg-run .pg-choice{padding:12px;font-size:16px}.pg-run .pg-chip{font-size:13px;padding:8px 5px}.pg-run .pg-go{width:100%}.pg-controls>*{flex:auto;text-align:center}.pg-heading .pg-nico{width:26%}.pg-pt{flex-direction:column;margin:14px 0}.pg-pt video{width:70%}
+.pg-stage{margin:14px auto;border-radius:22px}.pg-run .pg-choice{padding:12px;font-size:16px}.pg-run .pg-chip{font-size:13px;padding:8px 5px}.pg-run .pg-go{width:100%}.pg-controls>*{flex:auto;text-align:center}.pg-heading .pg-nico{width:26%}.pg-pt{flex-direction:column;margin:14px 0}
 }
 @media(prefers-reduced-motion:reduce){.pg-grid .pg-card:hover{transform:none}}
 
@@ -96,5 +96,5 @@
 .pg-demo .pg-sound{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .pg-demo .pg-sound b{margin:0 0 0 auto}
 .pg-run .pg-label[dir=ltr]{display:inline-block}
-.pg-pt>div{min-width:0}
+.pg-pt>div{min-width:0;flex:1;width:100%}
 .pg-article .pg-heading h2{margin:0}
