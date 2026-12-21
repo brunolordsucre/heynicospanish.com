@@ -1,0 +1,47 @@
+/* Each country is both a selection and an immediate playback control. */
+.hn-audio[hidden],.hn-audio [hidden]{display:none!important}
+.hn-audio{clear:both;font-family:Nunito,system-ui,sans-serif;text-align:start;padding-top:6px;color:#41271d}
+.hn-audio-label{font-size:14px;font-weight:850;line-height:1.35;color:#715444}
+.hn-countries{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:9px 0}
+.hn-audio .hn-countries button.hn-country{
+  cursor:pointer;min-width:0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+  gap:6px;padding:11px 5px;min-height:55px;margin:0;background:#fff;color:#41271d;
+  border:1px solid #e3ccaf;box-shadow:0 3px #f0e1cd;border-radius:15px;
+  font:850 15px/1.25 Nunito,system-ui,sans-serif;overflow-wrap:anywhere
+}
+.hn-audio .hn-countries button[aria-pressed=true]{background:#146555;color:white;border-color:#146555;box-shadow:0 3px #094636}
+.hn-countries .hn-flag{font:22px/1 system-ui}
+.hn-speaker{position:relative;display:inline-grid;place-items:center;flex:none;height:20px;width:20px;border:1.5px solid currentColor;border-radius:50%}
+.hn-speaker:before{content:"";border-block:4px solid transparent;border-left:6px solid currentColor;margin-left:2px}
+.is-playing .hn-speaker:before{border:0;width:7px;height:7px;background:currentColor;border-radius:1px;margin:0}
+.hn-audio .hn-issue:not(:empty){display:block;font-size:14px;line-height:1.4;color:#a11b29;margin:12px 0}
+.hn-audio .hn-audio-phrase{display:block;font-size:20px;color:#115c50;line-height:1.35;padding:10px 0}
+.hn-modes{display:inline-flex;max-width:100%;margin-bottom:8px;gap:3px;flex-wrap:wrap;background:#fae6ce;border-radius:15px;padding:4px}
+.hn-practice .hn-mode{border:0;border-radius:11px;min-height:40px;background:transparent;color:#6d4732;font-size:14px;padding:8px 12px}
+.hn-practice .hn-mode[aria-pressed=true]{background:white;box-shadow:0 2px 5px #8c521826;color:#ab2132}
+.hn-practice .hn-text{margin:6px 0 0;padding-inline:0;font-size:14px}
+.hn-practice .hn-video{margin-inline-end:14px;font-size:14px}
+.hn-practice .hn-feedback strong{display:block;margin-bottom:4px}
+.hn-audio button:focus-visible,.hn-practice button:focus-visible{outline:3px solid #2369bf;outline-offset:3px}
+.hn-audio button:active{transform:translateY(2px)}
+.hn-page .hn-audio{margin:12px 0 18px}
+.accents .hn-audio{padding:0;margin:-14px 0 24px;position:relative}
+.hn-audio .hn-example-play{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;background:#fffaf2;color:#115c50;cursor:pointer;border:1px solid #efd7b6;border-radius:18px;box-shadow:0 4px #ab76401c;padding:9px 18px;max-width:100%;font:inherit}
+.hn-example-play .hn-audio-phrase{padding:2px 0}
+.hn-example-play .hn-speaker{height:30px;width:30px;color:white;background:#12624f;border:0}
+@media(max-width:660px){
+ .hn-audio .hn-countries button.hn-country{display:grid;grid-template-columns:auto auto;gap:6px;align-content:center;font-size:14px}
+ .hn-country-name{grid-row:2;grid-column:1/-1}
+ .hn-flag{justify-self:end}
+ .hn-audio .hn-countries{gap:6px}
+ .hn-practice .hn-mode{font-size:13px;padding:7px 9px;min-height:42px}
+ .hn-practice .hn-mascot{width:64px}
+ .hn-practice .hn-modes{clear:both;display:flex;width:fit-content}
+ .hn-audio .hn-example-play{width:100%}
+}
+.hn-practice .hn-q{clear:both}
+.hn-practice .hn-modes{clear:none;max-width:calc(100% - 140px)}
+@media(max-width:660px){
+ .hn-practice .hn-modes{display:inline-flex;max-width:calc(100% - 80px)}
+ .hn-practice .hn-mode{flex:1 1 auto;white-space:normal;overflow-wrap:anywhere;line-height:1.16}
+}

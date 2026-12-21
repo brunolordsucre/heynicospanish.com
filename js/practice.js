@@ -41,51 +41,63 @@
   for(const box of document.querySelectorAll('.hn-practice')){
     const $=s=>box.querySelector(s);
     const data=JSON.parse(box.dataset.lesson);
-    const {answers,voice,yes,answer,why,again}=data;
-    const transcript=$('.hn-sentence'),feedback=$('.hn-feedback'),play=$('.hn-play'),reveal=$('.hn-text');
+    const transcript=$('.hn-sentence'),feedback=$('.hn-feedback'),reveal=$('.hn-text');
+    const player=$('.hn-audio')?.hnPlayer, title=$('.hn-q'), question=title.textContent;
     const begin=()=>{if(!box.dataset.started){box.dataset.started='1';track('practice_start')}};
     const show=()=>{transcript.hidden=false;reveal.hidden=true};
     reveal.onclick=()=>{begin();show()};
-    const synth=window.speechSynthesis;
-    let current;
-    const clip=data.clip?new Audio():null;
-    if(clip){
-      clip.preload='none';clip.src=data.clip;
-      clip.onerror=show;
+    let reading=!!(player&&data.clip&&new URLSearchParams(location.search).get('utm_campaign')==='listen01');
+    const modes=el('div',null,'hn-modes');
+    const listenMode=button(player?.ui[4],()=>switchMode(false),'hn-mode');
+    const readMode=button(data.reading?.label||player?.ui[5],()=>switchMode(true),'hn-mode');
+    const video=data.clip?el('button','▶ Play video audio','hn-video'):null;
+    if(video&&player){
+      video.type='button';
+      video.onclick=()=>{begin();player.play(data.clip,video,show)};
+      reveal.before(video);
     }
-    play.onclick=()=>{
-      begin();
-      if(clip){clip.currentTime=0;clip.play().catch(show);return}
-      if(!synth || !window.SpeechSynthesisUtterance){show();return}
-      try{
-        synth.cancel();
-        const msg=current=new SpeechSynthesisUtterance(transcript.textContent);
-        msg.lang=voice;
-        const voices=synth.getVoices().filter(v=>/^es[-_]/i.test(v.lang));
-        const chosen=voices.find(v=>v.lang===voice)||voices[0];
-        if(chosen){msg.voice=chosen;msg.lang=chosen.lang}
-        msg.rate=0.88;
-        msg.onerror=()=>{if(current===msg)show()};
-        synth.speak(msg);
-        setTimeout(()=>{if(current===msg&&!synth.speaking&&!synth.pending&&!msg.voice)show()},3500);
-      }catch{show()}
-    };
-    if(!clip&&(!synth || !window.SpeechSynthesisUtterance)){play.hidden=true;show()}
+    if(player){
+      modes.append(listenMode,readMode);title.before(modes);
+      $('.hn-audio').addEventListener('hn-listen',begin);
+      $('.hn-audio').addEventListener('hn-transcript',show);
+    }
+    function switchMode(next){
+      if(next===reading)return;
+      reading=next;init();
+    }
     function init(){
+      delete box.dataset.started;
+      const task=(reading||!player)&&data.reading?data.reading:data;
+      if(player){
+        player.stop();
+        listenMode.setAttribute('aria-pressed',String(!reading));
+        readMode.setAttribute('aria-pressed',String(reading));
+        title.textContent=reading?task.prompt:question;
+        $('.hn-audio').hidden=reading;
+        if(video)video.hidden=!reading;
+        if(reading){
+          transcript.textContent=task.text;
+          transcript.lang=data.voice;
+        }else player.reset();
+        reveal.hidden=reading&&!video;
+        transcript.hidden=!reveal.hidden;
+      }else {
+        if(data.reading){reading=true;title.textContent=data.reading.prompt;transcript.textContent=data.reading.text}
+        show();
+      }
       feedback.textContent='';
       $('.hn-actions').hidden=true;
       $('.hn-choices')?.remove();
-      choices($('.hn-options'),answers,(i,b,group)=>{
+      choices($('.hn-options'),task.answers,(i,b,group)=>{
         begin();show();mark(i,b,group);
-        feedback.replaceChildren(el('strong',i===0?yes:answer+' — '+answers[0]),document.createTextNode(' '+why));
+        feedback.replaceChildren(el('strong',i===0?data.yes:data.answer+' — '+task.answers[0]),document.createTextNode(' '+task.why));
         $('.hn-actions').hidden=false;
         track('practice_complete',{outcome:i===0?'correct':'review'});
       });
     }
     $('.hn-retry').onclick=()=>{
-      delete box.dataset.started;
-      if(clip||(synth&&window.SpeechSynthesisUtterance)){reveal.hidden=false;transcript.hidden=true}
-      init();(play.hidden?$('.hn-choices button'):play).focus()
+      init();
+      (player&&!reading?$('.hn-country[aria-pressed=true]'):$('.hn-choices button')).focus();
     };
     init();box.hidden=false;
   }
@@ -117,6 +129,7 @@
     if(quiz.getBoundingClientRect().top<64||quiz.getBoundingClientRect().bottom>innerHeight)quiz.scrollIntoView({block:'start',behavior:'instant'});
   }
   function next(){
+    window.hnVoices?.stop();
     stage.replaceChildren();
     if(pos===items.length)return finish();
     const bar=el('progress');bar.max=items.length;bar.value=pos+1;bar.setAttribute('aria-label','Question');
@@ -136,9 +149,16 @@
         b.dataset.state='chosen';b.dataset.letter='✓';
         message.textContent='You picked “'+row[i+1]+'”.';
       }
+      const review=quiz.querySelector('#hn-review')?.content.children[pos];
+      if(level&&review){
+        const preview=review.cloneNode(true);
+        stage.insertBefore(preview,advance);
+        window.hnVoices?.mount(preview);
+      }
       advance.hidden=false;
     });
     stage.append(message,advance);
+
   }
   function finish(){
     let title,body,url,label;
