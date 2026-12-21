@@ -118,8 +118,6 @@
 
   /* Hero: pointer parallax and phone tilt (mouse only) */
   const hero = $('.hero'), stage = $('#stage'), heroPhone = $('.hero-phone');
-  let heroVisible = true;
-  onView([hero], (el, vis) => { heroVisible = vis; });
   if (FINE) {
     let tx = 0, ty = 0, cx = 0, cy = 0, looping = false, pt = 0;
     const depthEls = $$('[data-depth]', stage);
@@ -159,19 +157,20 @@
     bf.innerHTML = FL(pair[0]); bt.textContent = pair[1];
     bubble.classList.add('swap');
   }
-  setInterval(() => { if (!quiet() && !d.hidden && heroVisible) { gi = (gi + 1) % greet.length; setBubble(greet[gi]); } }, 2600);
-
   const nicoBox = $('#nico');
   const greetNico = window.createNico?.(nicoBox, quiet);
   function pokeNico() {
     greetNico?.();
     gi = 0; setBubble(greet[0]);
-    const r = nicoBox.getBoundingClientRect();
-    burst(r.left + r.width * 0.5, r.top + r.height * 0.25, { n: 46, speed: 9, angle: -90, spread: 160 });
-    if (!quiet()) {
-      nicoBox.animate([{ translate: '0 0' }, { translate: '0 -18px' }, { translate: '0 0' }], { duration: 520, easing: 'cubic-bezier(.34,1.56,.64,1)' });
-    }
   }
+  nicoBox.addEventListener('nicoglance', () => {
+    gi = (gi + 1) % greet.length;
+    setBubble(greet[gi]);
+  });
+  nicoBox.addEventListener('nicocelebrate', () => {
+    const r = nicoBox.getBoundingClientRect();
+    burst(r.left + r.width * 0.5, r.top + r.height * 0.25, { n: 18, speed: 6, angle: -90, spread: 135 });
+  });
   nicoBox.addEventListener('click', pokeNico);
   nicoBox.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pokeNico(); } });
 
